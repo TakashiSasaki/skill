@@ -1,0 +1,8 @@
+name: "onamae_navi_dns"
+title: "Manage moukaeritai.work DNS in onamae.com Navi"
+description: "Read and update moukaeritai.work DNS records in onamae.com Navi through the browser, verifying every change against the full record list."
+category: "Work and knowledge"
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active

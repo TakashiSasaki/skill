@@ -1,0 +1,11 @@
+name: "flight_tracking_state_file"
+title: "Flight Tracking State File Updates"
+description: "Update a flight monitoring state file without a failed edit, when a flight-tracking run writes flight.json."
+category: "Travel and local plans"
+include_in_prompt: false
+amends:
+  skill: flight_tracking
+  reviewed_revision: ed1c89d72482150a078b5496200c02614e54844954da19647d5a7b487e18e336
+skill_improvement:
+  managed: true
+  status: active

@@ -1,0 +1,8 @@
+name: "gemini_conversation_archive"
+title: "Archive Gemini Conversations to Google Docs"
+description: "Archive finished Gemini conversations into Japanese Google Docs and mark each one done, verifying every document URL and turn count before reporting it."
+category: "Work and knowledge"
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active

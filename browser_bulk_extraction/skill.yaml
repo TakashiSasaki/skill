@@ -1,0 +1,8 @@
+name: "browser_bulk_extraction"
+title: "Bulk Extraction Through a Logged-In Browser"
+description: "Extract the full text of many items through a logged-in browser in small verified batches and save each batch before reporting it saved."
+category: "Work and knowledge"
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
