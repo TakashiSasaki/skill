@@ -1,0 +1,36 @@
+{
+  "key": "hermes:example",
+  "revision": "b8851a8ecd6d9eaa32d33525ae2f338224c27969143b2e39f4eb567e1a206c21",
+  "origin": "agent",
+  "reviewed": true,
+  "personal_hold": "no",
+  "reuse": "no",
+  "activity": "idle",
+  "links_checked": true,
+  "conflict": "no",
+  "external_evidence": "親の受付記録 J17 で同一の報告書の受領を確認",
+  "next": "報告は親が保持。引き続き検討する事項なし",
+  "tasks": [
+    {
+      "request": "調査を実施して報告する",
+      "origin": "inherit",
+      "external_evidence": "",
+      "state": "done",
+      "refs": [
+        1,
+        2
+      ],
+      "finding": "指定の調査結果を納品。修正は別担当",
+      "checks": {
+        "delivery": "ok",
+        "test": "na",
+        "commit": "na",
+        "push": "na",
+        "deploy": "na",
+        "local_memory": "na",
+        "mnemosyne": "na",
+        "handoff": "ok"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "会話履歴のトリアージ"
+  short_description: "会話本文と実行記録を照合し、検討中の話題を守りながら整理候補を提示する"
+  default_prompt: "$conversation-triage を使い、Hermes の未整理履歴から次に考えることとアーカイブ候補を示してください。"
