@@ -1,0 +1,3 @@
+interface:
+  display_name: "Stacked PR Evidence Reconciliation"
+  short_description: "Reconcile exact-head CI and review evidence for stacked PRs"

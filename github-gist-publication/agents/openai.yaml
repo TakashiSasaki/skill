@@ -1,0 +1,3 @@
+interface:
+  display_name: "GitHub Gist Publication"
+  short_description: "Publish image-rich documents as GitHub Gists"

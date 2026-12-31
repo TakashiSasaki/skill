@@ -1,0 +1,3 @@
+interface:
+  display_name: "Maintainer Stack Landing"
+  short_description: "Safely land authorized stacked PRs"

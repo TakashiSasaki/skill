@@ -1,0 +1,3 @@
+interface:
+  display_name: "Provider Semantic Publication Prep"
+  short_description: "Prepare provider docs and staged publication candidates"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Immutable Source Closure"
+  short_description: "Verify immutable Git source pins"

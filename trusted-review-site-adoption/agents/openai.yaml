@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trusted Review Site Adoption"
+  short_description: "Adopt and qualify Policy trusted review in Site"
+  default_prompt: "Use $trusted-review-site-adoption to adopt the reviewed Policy bootstrap into Site and qualify its exact-head review boundary."

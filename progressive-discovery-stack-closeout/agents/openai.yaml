@@ -1,0 +1,4 @@
+interface:
+  display_name: "Progressive discovery stack closeout"
+  short_description: "Qualify exact-head authority stacks safely"
+  default_prompt: "Qualify a progressive-discovery authority stack at exact current heads, repair safety boundaries, reconcile evidence, and prepare a handoff."

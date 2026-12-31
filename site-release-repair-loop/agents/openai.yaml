@@ -1,0 +1,3 @@
+interface:
+  display_name: "Site Release Repair Loop"
+  short_description: "Repair exact-head Site release failures safely"

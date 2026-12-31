@@ -1,0 +1,3 @@
+interface:
+  display_name: "Markdown Publication Guard"
+  short_description: "Validate rendered Markdown publication links"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Immutable Site Release Verification"
+  short_description: "Verify release DAGs, artifacts, and live browser behavior"
+  default_prompt: "Use $immutable-site-release-verification to verify the authorized Site release path and deployed reader against exact immutable inputs."

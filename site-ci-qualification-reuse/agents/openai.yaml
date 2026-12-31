@@ -1,0 +1,4 @@
+interface:
+  display_name: "Site CI qualification and artifact reuse"
+  short_description: "Gate browser CI and reuse exact Site builds"
+  default_prompt: "Use $site-ci-qualification-reuse to design and qualify Site browser gating and immutable build reuse."

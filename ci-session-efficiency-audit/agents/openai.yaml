@@ -1,0 +1,4 @@
+interface:
+  display_name: "CI Session Efficiency Audit"
+  short_description: "Audit CI and review time waste"
+  default_prompt: "Use $ci-session-efficiency-audit to analyze this completed CI or stacked-PR session and produce an evidence-based efficiency report."

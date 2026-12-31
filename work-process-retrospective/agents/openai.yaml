@@ -1,0 +1,3 @@
+interface:
+  display_name: "Work Process Retrospective"
+  short_description: "Capture failures, experiments, and reusable lessons"

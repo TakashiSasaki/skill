@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Audit PR Disposition"
+  short_description: "Clean audit PRs and disposition ownership findings"
+  default_prompt: "Use $github-audit-pr-disposition to clean an audit-only PR and disposition its ownership findings from live repository evidence."

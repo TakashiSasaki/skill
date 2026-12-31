@@ -1,0 +1,4 @@
+interface:
+  display_name: "Authority Identity Rename"
+  short_description: "Safely rename an independent Git authority identity"
+  default_prompt: "Use $authority-identity-rename to plan and execute an independent authority identity rename."

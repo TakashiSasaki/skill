@@ -1,0 +1,3 @@
+interface:
+  display_name: "Publication Transaction Retrospective"
+  short_description: "Capture publication failures and recovery evidence"

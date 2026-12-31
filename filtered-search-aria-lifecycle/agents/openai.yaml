@@ -1,0 +1,3 @@
+interface:
+  display_name: "Filtered Search Aria Lifecycle"
+  short_description: "Repair and qualify filtered search IDs, ARIA selection, and keyboard state"

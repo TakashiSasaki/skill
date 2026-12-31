@@ -1,0 +1,4 @@
+interface:
+  display_name: "Templates Constraint Audit"
+  short_description: "Audit multi-worktree constraints and plan simplifications"
+  default_prompt: "Use $templates-constraint-audit to reassess constraints across the repository worktrees and produce an evidence-backed simplification plan."

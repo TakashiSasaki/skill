@@ -1,0 +1,3 @@
+interface:
+  display_name: "CI Bottleneck Investigation"
+  short_description: "Measure live CI delays and test their cause"
