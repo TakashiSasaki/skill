@@ -1,0 +1,17 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/video-tool",
+  "items": [
+    {
+      "id": "video-tool:video-understanding",
+      "name": "video-understanding",
+      "purpose_ja": "動画ファイルやリンク先の映像を読み取り、内容を分析する",
+      "branch": "codex/plugins/video-tool",
+      "plugin_version": "0.3.6",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/video-understanding",
+      "files": 3
+    }
+  ]
+}
