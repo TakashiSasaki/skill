@@ -1,0 +1,83 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/openai-developers",
+  "items": [
+    {
+      "id": "openai-developers:agents",
+      "name": "agents",
+      "purpose_ja": "Agents APIやSDKを使ったエージェントアプリを開発する",
+      "branch": "codex/plugins/openai-developers",
+      "plugin_version": "1.3.16",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/agents",
+      "files": 6
+    },
+    {
+      "id": "openai-developers:devday-guide",
+      "name": "devday-guide",
+      "purpose_ja": "OpenAI DevDayの参加、会場、日程を案内する",
+      "branch": "codex/plugins/openai-developers",
+      "plugin_version": "1.3.16",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/devday-guide",
+      "files": 3
+    },
+    {
+      "id": "openai-developers:openai-api-migration",
+      "name": "openai-api-migration",
+      "purpose_ja": "既存の実装を新しいOpenAI APIやモデルに移行する",
+      "branch": "codex/plugins/openai-developers",
+      "plugin_version": "1.3.16",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/openai-api-migration",
+      "files": 6
+    },
+    {
+      "id": "openai-developers:openai-api-troubleshooting",
+      "name": "openai-api-troubleshooting",
+      "purpose_ja": "OpenAI APIのエラー原因を特定して対処を案内する",
+      "branch": "codex/plugins/openai-developers",
+      "plugin_version": "1.3.16",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/openai-api-troubleshooting",
+      "files": 3
+    },
+    {
+      "id": "openai-developers:openai-computer-use",
+      "name": "openai-computer-use",
+      "purpose_ja": "画面やブラウザを操作するOpenAI APIアプリを開発・検証する",
+      "branch": "codex/plugins/openai-developers",
+      "plugin_version": "1.3.16",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/openai-computer-use",
+      "files": 2
+    },
+    {
+      "id": "openai-developers:openai-platform-api-key",
+      "name": "openai-platform-api-key",
+      "purpose_ja": "OpenAI APIを使うアプリの認証情報の設定を支援する",
+      "branch": "codex/plugins/openai-developers",
+      "plugin_version": "1.3.16",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/openai-platform-api-key",
+      "files": 3
+    },
+    {
+      "id": "openai-developers:setup",
+      "name": "setup",
+      "purpose_ja": "OpenAI開発環境の初期設定やAPI接続の準備を案内する",
+      "branch": "codex/plugins/openai-developers",
+      "plugin_version": "1.3.16",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/setup",
+      "files": 3
+    }
+  ]
+}
