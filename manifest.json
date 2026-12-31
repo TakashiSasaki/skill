@@ -1,0 +1,61 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/pages",
+  "items": [
+    {
+      "id": "pages:maintain-space",
+      "name": "maintain-space",
+      "purpose_ja": "新しい情報をもとに既存のページやスペースを更新する",
+      "branch": "codex/plugins/pages",
+      "plugin_version": "0.1.50",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/maintain-space",
+      "files": 3
+    },
+    {
+      "id": "pages:manage-schedules",
+      "name": "manage-schedules",
+      "purpose_ja": "ページに関する定期作業の予定を検討・管理する",
+      "branch": "codex/plugins/pages",
+      "plugin_version": "0.1.50",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/manage-schedules",
+      "files": 2
+    },
+    {
+      "id": "pages:organize-space",
+      "name": "organize-space",
+      "purpose_ja": "ページやスペースの構成を整理する",
+      "branch": "codex/plugins/pages",
+      "plugin_version": "0.1.50",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/organize-space",
+      "files": 2
+    },
+    {
+      "id": "pages:page-comments",
+      "name": "page-comments",
+      "purpose_ja": "ページのコメントや既存の議論に対応する",
+      "branch": "codex/plugins/pages",
+      "plugin_version": "0.1.50",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/page-comments",
+      "files": 1
+    },
+    {
+      "id": "pages:write-page",
+      "name": "write-page",
+      "purpose_ja": "ページや保存用のノートを作成・編集する",
+      "branch": "codex/plugins/pages",
+      "plugin_version": "0.1.50",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/write-page",
+      "files": 11
+    }
+  ]
+}
