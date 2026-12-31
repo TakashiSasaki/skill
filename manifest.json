@@ -1,0 +1,17 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/audiogen",
+  "items": [
+    {
+      "id": "audiogen:generate-audio",
+      "name": "generate-audio",
+      "purpose_ja": "効果音、環境音、音楽、読み上げ音声を作る",
+      "branch": "codex/plugins/audiogen",
+      "plugin_version": "1.0.25",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/generate-audio",
+      "files": 12
+    }
+  ]
+}
