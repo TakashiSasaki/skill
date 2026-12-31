@@ -1,0 +1,50 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/system",
+  "items": [
+    {
+      "id": "imagegen",
+      "name": "imagegen",
+      "purpose_ja": "画像の生成・編集・背景の透過を行う",
+      "branch": "codex/system",
+      "plugin_version": null,
+      "storage": "files",
+      "location": "imagegen/SKILL.md",
+      "directory": "imagegen",
+      "files": 12
+    },
+    {
+      "id": "openai-docs",
+      "name": "openai-docs",
+      "purpose_ja": "OpenAI APIの入門やCodexの使い方を公式資料から案内する",
+      "branch": "codex/system",
+      "plugin_version": null,
+      "storage": "files",
+      "location": "openai-docs/SKILL.md",
+      "directory": "openai-docs",
+      "files": 17
+    },
+    {
+      "id": "skill-creator",
+      "name": "skill-creator",
+      "purpose_ja": "スキルの手順や補助ファイルを新規作成・更新する",
+      "branch": "codex/system",
+      "plugin_version": null,
+      "storage": "files",
+      "location": "skill-creator/SKILL.md",
+      "directory": "skill-creator",
+      "files": 9
+    },
+    {
+      "id": "skill-installer",
+      "name": "skill-installer",
+      "purpose_ja": "カタログやGitHubからスキルを選んでインストールする",
+      "branch": "codex/system",
+      "plugin_version": null,
+      "storage": "files",
+      "location": "skill-installer/SKILL.md",
+      "directory": "skill-installer",
+      "files": 8
+    }
+  ]
+}
