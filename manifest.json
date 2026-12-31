@@ -1,0 +1,226 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/firecrawl",
+  "items": [
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:brand-identity",
+      "name": "brand-identity",
+      "purpose_ja": "企業や団体のロゴ、配色、書体、主要メッセージを調べる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/brand-identity",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:business-contact-research",
+      "name": "business-contact-research",
+      "purpose_ja": "公表されている業務用の連絡先と公式の問い合わせ窓口を探す",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/business-contact-research",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:coupon-codes",
+      "name": "coupon-codes",
+      "purpose_ja": "商品や店舗で使えるクーポンと適用条件を調べる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/coupon-codes",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:design",
+      "name": "design",
+      "purpose_ja": "ウェブサイトのデザイン上の規則を読み取り、DESIGN.mdにまとめる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/design",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:enrich-lead",
+      "name": "enrich-lead",
+      "purpose_ja": "見込み顧客の一覧に出典付きの情報を補う",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/enrich-lead",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:fantasy-sports",
+      "name": "fantasy-sports",
+      "purpose_ja": "ファンタジースポーツでの選手起用やトレードの判断材料を集める",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/fantasy-sports",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:find-leads",
+      "name": "find-leads",
+      "purpose_ja": "業種や役職、地域などの条件から見込み顧客を探す",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/find-leads",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:firecrawl",
+      "name": "firecrawl",
+      "purpose_ja": "ウェブを検索し、指定したページや資料の情報を抽出する",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/firecrawl",
+      "files": 9
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:firecrawl-deep-research",
+      "name": "firecrawl-deep-research",
+      "purpose_ja": "複数のウェブ情報源を突き合わせて調べる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "files",
+      "location": "skills/firecrawl-deep-research/SKILL.md",
+      "directory": "skills/firecrawl-deep-research",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:flights-and-hotels",
+      "name": "flights-and-hotels",
+      "purpose_ja": "指定日程の航空運賃やホテル料金、空き状況を調べる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/flights-and-hotels",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:get-started",
+      "name": "get-started",
+      "purpose_ja": "Firecrawlの使い始めに適したツールや使い方を案内する",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/get-started",
+      "files": 3
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:job-postings",
+      "name": "job-postings",
+      "purpose_ja": "企業の採用ページや求人サイトで募集中の仕事を探す",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/job-postings",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:local-businesses",
+      "name": "local-businesses",
+      "purpose_ja": "指定地域の店舗、飲食店、施設などを探す",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/local-businesses",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:markets-and-filings",
+      "name": "markets-and-filings",
+      "purpose_ja": "株価、配当、決算や米国SEC提出資料を調べる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/markets-and-filings",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:news-coverage",
+      "name": "news-coverage",
+      "purpose_ja": "指定した出来事について各社がどう報道したか調べる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/news-coverage",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:prices-and-plans",
+      "name": "prices-and-plans",
+      "purpose_ja": "商品価格やサブスクリプションの料金プランを比較する",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/prices-and-plans",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:property-listings",
+      "name": "property-listings",
+      "purpose_ja": "賃貸・売買物件や成約価格を探す",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/property-listings",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:read-docs",
+      "name": "read-docs",
+      "purpose_ja": "ライブラリやAPIのバージョンに合う公式文書を調べる",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/read-docs",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:seo-audit",
+      "name": "seo-audit",
+      "purpose_ja": "ページの見出し、メタデータや検索エンジン向けの設定を点検する",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/seo-audit",
+      "files": 1
+    },
+    {
+      "id": "app-6a314a73f8ac819195b0d55e36b9c609:video-transcripts",
+      "name": "video-transcripts",
+      "purpose_ja": "動画やポッドキャストの公開された書き起こしを探して読む",
+      "branch": "codex/plugins/firecrawl",
+      "plugin_version": "2.24.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/video-transcripts",
+      "files": 1
+    }
+  ]
+}
