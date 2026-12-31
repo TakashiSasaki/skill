@@ -118,6 +118,28 @@ Use this skill when:
   - Standard worker flags: `--mode {cache,queue}`, `--limit <N>`, `--max-pages-per-doc <N>`, `--workers {1,2,3}`, `--priority full_ocr,missing_pages`.
   - Separate resumable state files per mode/wave (e.g., via `--out-prefix <PREFIX>` emitting `<PREFIX>_staged.jsonl`, `<PREFIX>_done.log`, `<PREFIX>_errors.jsonl`, `<PREFIX>_progress.json`) so a later uncapped multi-page OCR wave does not skip partially-OCRed documents recorded in an earlier `--max-pages-per-doc` wave's `done.log`.
 
+### Offline Subtree Structural Triage (`subtree_triage.py` `0.2.0`) & Adaptive Media Probe
+Run `<SKILL_SCRIPTS>/subtree_triage.py` strictly read-only (`?mode=ro`) at **0 LLM / 0 Drive API cost** before large extraction or OCR waves to collapse non-document subtrees and prioritize actionable `pending` items:
+- **Safe Structural Layer (`--mode safe`, default)**:
+  - `SKIP_INTERNAL_APP_STORE` (`git_internals`, `app_index_or_cache`) → `SKIP`.
+  - `MANIFEST_ONLY` (`ide_or_code_project`, `latex_project`, `ebook_or_app_bundle`; protects PDFs/Office docs and entry manifests) → `KEEP_ENTRY` / `DEFER_COMPONENT`.
+  - `SAMPLE_ONLY` (`bulk_web_or_html_archive`, `K=5`) → `KEEP_ENTRY` / `KEEP_SAMPLE` / `DEFER_BULK_SAMPLE`.
+  - `INDIVIDUAL_REVIEW` for all other folders, including small image/receipt folders (`< bulk_media_min`).
+- **Adaptive Media Probe & Escalation (Camera Rolls / `bulk_media_or_photo_dump`)**:
+  - In `--mode safe`, large image folders enter `PROBE_SAMPLE` (selecting `K=5` deterministic `KEEP_PROBE` images; never silently discarding camera rolls). Use `--mode aggressive` only when direct `SAMPLE_ONLY` (`K=3`, `DEFER_BULK_SAMPLE`) is explicitly desired.
+  - Combine `--probe-from-db` (reuses existing `content_sources`/`content_records` at zero cost) and/or `--probe-results <PROBES_JSONL>` (`{"file_key": int, "chars": int}` or `{"file_key": int, "doc_like": bool}`):
+    - `>= 1` probed image with `doc_like=true` or `chars >= --probe-doc-chars` (default `80`) → escalate folder to `ESCALATED_INDIVIDUAL`.
+    - `>= --probe-min-count` (default `5`) probed images with `0` doc-like hits → resolve folder to `CONFIRMED_MEDIA_DEFER`.
+    - Otherwise stay `PROBE_SAMPLE` and queue `max(0, probe_min_count - probed_count)` unprobed `pending` images (`KEEP_PROBE`); already-probed images stay `ALREADY_PROBED`.
+- **Zero-PII Plan Emission & Fail-Closed Mount Check**:
+  ```sh
+  python3 <SKILL_SCRIPTS>/subtree_triage.py \
+    --db <DB_PATH> --require-mount <DATA_MOUNT> \
+    --mode safe --probe-from-db --probe-results <PROBES_JSONL> \
+    --emit-plan <WORK_DIR>/triage_plan.jsonl --out <WORK_DIR>/triage_report.json
+  ```
+  `--emit-plan` writes `0600` compact JSONL (`file_key`, `action`, `bundle_kind`, `policy`, `format_code`, `queue_state`) strictly for actionable `pending` items (`KEEP_ENTRY`, `KEEP_SAMPLE`, `KEEP_PROBE`, `INDIVIDUAL_REVIEW`, `ESCALATED_INDIVIDUAL`); neither the report nor plan ever emits folder names, filenames, paths, Drive IDs, or document text.
+
 ---
 
 ## 4. Low-LLM-Cost Architecture

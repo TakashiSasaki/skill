@@ -4,6 +4,7 @@
   "vocabulary_version": "1.0.0",
   "vocabulary_sha256": "4216a5b876d75f1c3574dfafa3399e6c51cd9e27b205619b63223fe86332b912",
   "active_rule_set": "evidence-1.4",
+  "subtree_triage_version": "0.2.0",
   "rule_set_compatibility": {
     "evidence-1.4": {
       "min_schema_version": 4,
