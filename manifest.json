@@ -1,0 +1,61 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/google-drive",
+  "items": [
+    {
+      "id": "google-drive:google-docs",
+      "name": "google-docs",
+      "purpose_ja": "Googleドキュメントを作成・編集する",
+      "branch": "codex/plugins/google-drive",
+      "plugin_version": "0.1.32",
+      "storage": "files",
+      "location": "skills/google-docs/SKILL.md",
+      "directory": "skills/google-docs",
+      "files": 24
+    },
+    {
+      "id": "google-drive:google-drive",
+      "name": "google-drive",
+      "purpose_ja": "Googleドライブのファイルを検索・整理し、管理する",
+      "branch": "codex/plugins/google-drive",
+      "plugin_version": "0.1.32",
+      "storage": "files",
+      "location": "skills/google-drive/SKILL.md",
+      "directory": "skills/google-drive",
+      "files": 10
+    },
+    {
+      "id": "google-drive:google-drive-comments",
+      "name": "google-drive-comments",
+      "purpose_ja": "Googleドライブのコメントを作成し、返信・解決する",
+      "branch": "codex/plugins/google-drive",
+      "plugin_version": "0.1.32",
+      "storage": "files",
+      "location": "skills/google-drive-comments/SKILL.md",
+      "directory": "skills/google-drive-comments",
+      "files": 2
+    },
+    {
+      "id": "google-drive:google-sheets",
+      "name": "google-sheets",
+      "purpose_ja": "Googleスプレッドシートの範囲を指定して分析・編集する",
+      "branch": "codex/plugins/google-drive",
+      "plugin_version": "0.1.32",
+      "storage": "files",
+      "location": "skills/google-sheets/SKILL.md",
+      "directory": "skills/google-sheets",
+      "files": 13
+    },
+    {
+      "id": "google-drive:google-slides",
+      "name": "google-slides",
+      "purpose_ja": "Googleスライドの作成や既存テンプレートの活用を支援する",
+      "branch": "codex/plugins/google-drive",
+      "plugin_version": "0.1.32",
+      "storage": "files",
+      "location": "skills/google-slides/SKILL.md",
+      "directory": "skills/google-slides",
+      "files": 16
+    }
+  ]
+}
