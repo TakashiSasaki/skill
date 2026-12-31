@@ -1,0 +1,17 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/plugin-management",
+  "items": [
+    {
+      "id": "plugin-management:plugin-management",
+      "name": "plugin-management",
+      "purpose_ja": "プラグインを探し、設定や導入を支援する",
+      "branch": "codex/plugins/plugin-management",
+      "plugin_version": "0.1.2-proactive.1",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/plugin-management",
+      "files": 1
+    }
+  ]
+}
