@@ -1,0 +1,14 @@
+{
+  "schema_version": 4,
+  "text_index_schema_version": 2,
+  "vocabulary_version": "1.0.0",
+  "vocabulary_sha256": "4216a5b876d75f1c3574dfafa3399e6c51cd9e27b205619b63223fe86332b912",
+  "active_rule_set": "evidence-1.4",
+  "rule_set_compatibility": {
+    "evidence-1.4": {
+      "min_schema_version": 4,
+      "vocabulary_range": ">=1.0.0,<2.0.0"
+    }
+  },
+  "vocabulary_policy": "append-only: never delete or reuse existing kind/role/axis/option IDs; PATCH=meaning/aliases, MINOR=backward-compatible additions, MAJOR=deprecations/migrations"
+}

@@ -1,0 +1,213 @@
+---
+name: google-drive-catalog-ops
+description: Operational runbook for building, enriching, and auditing private read-only Google Drive SQLite catalogs via a 3-tier extraction waterfall (Drive MCP, PyMuPDF, tesserocr), deterministic classification (evidence-1.4), and low-LLM-cost detached batch execution. Works alongside maintain-drive-catalog.
+---
+
+# Google Drive Catalog Operations (`google-drive-catalog-ops`)
+
+Host-independent operational runbook for scaling private, read-only Google Drive SQLite catalogs (Schema v4) with a proven 3-tier extraction waterfall, deterministic multi-facet classification, and low-LLM-cost batch execution.
+
+---
+
+## 1. Triggers & Scope
+
+Use this skill when:
+- Collaborating across multiple agents on **one single canonical** private read-only Google Drive SQLite catalog (`<DB_PATH>`).
+- Incrementally enriching, auditing, or classifying that shared catalog (never creating duplicate per-agent catalogs).
+- Running resumable multi-tier PDF/document text extraction (Google Drive MCP snippets → local `PyMuPDF` → local `tesserocr` OCR).
+- Designing or safely rolling out deterministic classification rule updates (e.g., `evidence-1.4`) while protecting manual edits.
+- Scheduling long-running (>5 min) extraction or OCR batches without holding an active LLM session in polling loops.
+
+**Relationship to `maintain-drive-catalog`**:
+- `maintain-drive-catalog` defines the canonical SQLite schema, `catalog.py`/`body_index.py` contracts, packet schemas, and privacy invariants.
+- `google-drive-catalog-ops` provides the single-canonical-catalog handoff protocol, scalable extraction triage waterfall, exact Quality Gate v2 thresholds, non-destructive local OCR runbook, deterministic taxonomy/rule patterns, and detached batch operations built on top of those contracts.
+
+---
+
+## 2. Strict Safety Guardrails
+
+1. **Single Canonical Catalog & Cross-Agent Anti-Duplication**:
+   - All agents (`agy`, `hermes`, `codex`, etc.) maintain **one single canonical catalog (`<DB_PATH>`)** sequentially — **never** create separate per-agent catalogs and **never** re-fetch or re-OCR documents already stored with a matching `modified_utc` in `<DB_PATH>` or recorded in existing resumable `*_done.log` / `*_staged.jsonl` files.
+   - **Mandatory Pre-Work Discovery & Handoff Protocol**:
+     1. Query shared memory (e.g., Mnemosyne canonical catalog key such as `workflow:drive-catalog:canonical`) *before* initializing or fetching anything, to obtain the canonical `<DB_PATH>`, script locations, and latest handoff state.
+     2. Never run `catalog.py init` when a canonical catalog already exists.
+     3. Check active background jobs (`systemctl --user list-units 'drive-catalog-*'`) and `catalog.py --db <DB_PATH> status` (confirming no open runs and `verified: "deep"`) before starting a new batch or write.
+     4. Select work strictly from `<DB_PATH>`'s `content_queue` / `plan` / version-matched `content_records` so previously fetched items are skipped deterministically.
+     5. After `finish --deep`, update the shared memory handoff key (with optimistic concurrency / version guard) recording the latest closed run ID, active rule version, and aggregate counts only (zero PII/document content).
+2. **Read-Only Drive Enforcement**:
+   - **Never** use read-write mounts (e.g., `rclone` FUSE mounts) for catalog scans.
+   - Use strictly **GET-only** Google Drive API v3 calls (`GET /files/{id}?fields=...`, `GET /files/{id}?alt=media`) or a read-only allowlisted Google Drive MCP client.
+   - Never create, move, rename, delete, relabel, change sharing settings, or write back to Google Drive.
+   - Keep OAuth access tokens in memory only; refresh periodically (~20 min / `1200s`) or on HTTP `401`. Never persist tokens to disk or logs.
+3. **Immutable Baseline, Working Copy & Fail-Closed Mount Guard**:
+   - Never modify an immutable baseline DB (`<BASELINE_DB>`). Always fork a working copy via `catalog.py copy`.
+   - Before reading or writing any external data mount (`<DATA_MOUNT>`), verify `mountpoint -q <DATA_MOUNT>` and **fail closed** if unmounted.
+   - Set `umask 077`, enforce `0700` on private working/temp directories (`<WORK_DIR>`), and `0600` on SQLite files, JSONL staging outputs, logs, and backups.
+4. **Zero Secrets, PII, or Document Bodies in Logs & Skills**:
+   - Never print or write document bodies, snippets, filenames, folder paths, Drive file IDs, URLs, credentials, headers, or cookies to stdout, progress JSON, summary JSON, Git commits, or skill files.
+   - Validate every staged JSONL record with `inventory.identifier()`, `inventory.timestamp()`, and `inventory.guard_envelope()`, rejecting forbidden fields (`url`, `viewUrl`, `download_url`, `file_uri`, `token`).
+5. **Non-Destructive OCR Cache & Temp PDF Cleanup**:
+   - Never `unlink()`, rename, or mutate cached page images or sidecar metadata inside `<CACHE_DIR>`.
+   - Stream temporary PDF downloads into a `0700` scratch directory (enforcing a per-file size cap, e.g., `500 MB`) and unconditionally delete every temporary PDF inside a `finally` block (`tmp_pdf.unlink(missing_ok=True)`).
+6. **Single-Writer SQLite Rule**:
+   - All extraction and OCR workers open `<DB_PATH>` strictly read-only (`file:<DB_PATH>?mode=ro`, `uri=True`) and write append-only resumable JSONL staging files.
+   - Only a single integrator process runs `catalog.py ... --apply` and `body_index.py` sequentially against `<DB_PATH>`.
+
+---
+
+## 3. Proven 3-Tier Extraction Waterfall & Quality Gate v2
+
+### Tier 1: Google Drive MCP Metadata + Snippet (`drive-mcp-text`)
+- **RPC**: Call `get_file_metadata(fileId, snippetVerbosity="MAX_ALLOWED")` to obtain live metadata (`modifiedTime`, `fileSize`, `mimeType`, `trashed`) and `contentSnippet` in a single RPC without downloading binary payloads.
+- **Pre-Gate Live Metadata Checks**:
+  - Transport/tool errors → `error_rpc_or_http`
+  - `trashed == true` → `hold_trashed`
+  - `mimeType != expected` → `hold_mime_changed`
+  - ISO-8601 `modifiedTime` or `fileSize` mismatch vs. catalog DB → `hold_version_changed`
+- **Exact Quality Gate v2 Thresholds** (evaluated in strict order; ratios divide by `max(1, non_ws_chars)`):
+
+| Order | Condition | Gate Label | Action |
+|---:|---|---|---|
+| 1 | `non_ws_chars == 0` | `fail_empty` | Fallback to Tier 2 |
+| 2 | `non_ws_chars < 30` | `fail_too_short` | Fallback to Tier 2 |
+| 3 | `cmap_garbage_ratio >= 0.05` | `fail_cmap_garbage` | Fallback to Tier 2 |
+| 4 | `fffd_ratio >= 0.01` OR `latin1_mojibake_ratio >= 0.04` | `fail_mojibake` | Fallback to Tier 2 |
+| 5 | (`non_ws_chars >= 80` AND `ascii_punct_ratio >= 0.35`) OR `noise_ratio >= 0.02` | `fail_punct_garbage` | Fallback to Tier 2 |
+| 6 | `jp_chars == 0` AND `wrong_script_marks >= 5` AND `ascii_punct_ratio >= 0.20` | `fail_wrong_script_ocr` | Fallback to Tier 2 |
+| 7 | `chars >= 70_000` OR (`size_bytes >= 10_000_000` AND `chars < 500`) | `warn_possible_truncation` | Stage as `status="partial"` |
+| 8 | `jp_ratio >= 0.05` | `pass_japanese` | Stage as `status="ok"` |
+| 9 | `jp_ratio < 0.05` AND `ascii_alpha_ratio >= 0.45` AND `ascii_punct_ratio < 0.25` AND `latin_ext_ratio < 0.02` | `pass_english_ascii` | Stage as `status="ok"` |
+| 10 | Otherwise | `review_other` | Fallback to Tier 2 |
+
+- **Metric Character Classes**:
+  - `jp_chars`: Hiragana/Katakana (`U+3040..30FF`) + CJK Unified Ideographs (`U+3400..9FFF`).
+  - `cmap_garbage_ratio`: Combining Diacriticals (`U+0300..036F`) + Indic/Arabic/Hebrew/etc. (`U+0590..0DFF`) + Private Use Area (`U+E000..F8FF`) + IPA Extensions (`U+0250..02FF`). **Explicitly excludes Greek (`U+0370..03FF`)** so mathematical/scientific PDFs are not falsely rejected.
+  - `latin1_mojibake_ratio`: Latin-1 Supplement (`U+00C0..00FF`) + `U+2020`, `2021`, `2026`, `2030`, `2039`, `203A`.
+  - `latin_ext_ratio`: `U+00C0..024F`; `wrong_script_marks`: `U+0100..024F`, `U+00BA`, `U+00AA`, `U+2013`.
+  - `noise_ratio`: `\ufffd`, control chars (`\x00-\x08`, `\x0b`, `\x0c`, `\x0e-\x1f`), or 2+ repeated geometric/symbol glyphs.
+- **Empirically Proven Tier-1 Failure Modes**:
+  - `Type0:Identity-H` broken CMap glyph mapping (`cmap_garbage_ratio >= 0.05`).
+  - `Type0:90ms-RKSJ` Shift-JIS decoded as Latin-1 mojibake (`latin1_mojibake_ratio >= 0.04`).
+  - PDFs `> 32 MB` (`32_000_000` bytes) returning `0` chars; large/long PDFs (`>= 70,000` chars or `> 100` pages) silently truncated without `\f` page breaks or layout coordinates (`partial`).
+  - Images returning `0` chars or English `[...]` AI captions instead of verbatim OCR; `HEIF` and `GIF` unsupported.
+
+### Tier 2: Local `PyMuPDF` Text Recovery & OCR Queue Generation
+- Processes Tier-1 fallbacks (`<= 32 MB`) and pending PDFs `> 32 MB` (up to `500 MB` safety cap).
+- Verifies live Drive metadata (`modifiedTime`, `size`) via GET, streams binary via `alt=media` to a `0700` temp file (computing SHA-256), and deletes the temp PDF in `finally`.
+- Extracts per-page text with `PyMuPDF` (`fitz`), calling `fitz.TOOLS.store_shrink(100)` periodically and escaping lone surrogates before JSON serialization.
+- **Per-Page Cleanliness Gate (`is_page_clean`)**: `non_ws_chars > 0`, `cmap_garbage_ratio < 0.05`, `latin1_mojibake_ratio < 0.04`, `fffd_ratio < 0.12`.
+- **Zero-Text Page Triage**: Pages with `0` non-whitespace chars are placed in `missing_pages` (OCR-needed) if `page.get_images(full=False)` is truthy or `len(page.get_drawings()) > 10`; otherwise recorded as `blank_pages`.
+- **Document Routing & Queue Emission (`<OCR_QUEUE_JSONL>`)**:
+  - Zero clean text pages → enqueue `priority="full_ocr"`.
+  - Mix of clean text pages + `missing_pages` → stage `pdf-text` (`status="partial"`) and enqueue `priority="missing_pages"`.
+  - All pages clean (`cmap < 0.05`, `latin1 < 0.04`, `fffd < 0.01`) → stage `pdf-text` (`status="ok"`).
+  - Clean text with `0.01 <= fffd < 0.12` and (`jp_ratio >= 0.10` or `ascii_alpha_ratio >= 0.45`) → stage `status="partial"` with optional `optional_fffd` queue entry.
+
+### Tier 3: Local Non-Destructive `tesserocr` OCR
+- **Runtime & Thread Guardrails**:
+  - Export `OMP_THREAD_LIMIT=1`, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1` before importing OCR/imaging libraries.
+  - Use thread-local `tesserocr.PyTessBaseAPI(path=<TESSDATA_DIR>, lang="jpn+eng", psm=PSM.AUTO)` with bounded worker concurrency (`--workers {1,2,3}`).
+  - **OS-Standard Python Strategy**: Prefer the OS-standard `python3` with system packages (`tesseract-ocr`, `python3-tesserocr`, `python3-pil`, `python3-fitz` / `pymupdf`) when available, avoiding multi-virtualenv drift across workers and systemd units.
+- **Rendering & Adaptive PSM Fallback**:
+  - `cache` mode: opens pre-rendered page images from `<CACHE_DIR>` strictly read-only (`L` or `RGB`), reusing existing text/ocr/blank/provenance fields without mutating cache files.
+  - `queue` mode: reads `<OCR_QUEUE_JSONL>`, downloads temp PDFs (deleted in `finally`), keeps clean text-layer pages, and renders target pages via `PyMuPDF` grayscale (`fitz.csGRAY`, `alpha=False`) scaled to `1500 px` on the long side (`scale = 1500 / max(width, height, 1.0)`), calling `fitz.TOOLS.store_shrink(100)` every 20 pages.
+  - Runs `PSM.AUTO` (`psm=3`) first; if `MeanTextConf() < 40`, retries with `PSM.AUTO_OSD` (`psm=1`) and adopts the retry only if `conf_fb > conf` and text is non-empty (or the first pass was empty).
+- **Dynamic Provenance Fields**:
+  - Record runtime-queried `tesseract_version`, `tesserocr_version`, `tessdata_sha256` (16-hex SHA-256 prefix per `.traineddata` file: `jpn`, `eng`, `osd`), per-page `ocr_engine` (`tesseract-<ver>-tesserocr-<ver>-jpn+eng-psm<N>`), `confidence` / `ocr_confidence`, `layout` (`size` + `RIL.TEXTLINE` boxes), and `psm_per_page`.
+- **CLI Flags & Resumable Output Separation**:
+  - Standard worker flags: `--mode {cache,queue}`, `--limit <N>`, `--max-pages-per-doc <N>`, `--workers {1,2,3}`, `--priority full_ocr,missing_pages`.
+  - Separate resumable state files per mode/wave (e.g., via `--out-prefix <PREFIX>` emitting `<PREFIX>_staged.jsonl`, `<PREFIX>_done.log`, `<PREFIX>_errors.jsonl`, `<PREFIX>_progress.json`) so a later uncapped multi-page OCR wave does not skip partially-OCRed documents recorded in an earlier `--max-pages-per-doc` wave's `done.log`.
+
+---
+
+## 4. Low-LLM-Cost Architecture
+
+### 4.1 0% LLM for Extraction & Deterministic Classification (`evidence-1.4` Pattern)
+Keep bulk extraction and rule evaluation 100% deterministic:
+- **Axis Separation**: Distinguish **schema-native axes** (`kind`, `role`, `topic`, `unit`, `location`, `format`, `review`), **automatable tag axes** (`basis`, `origin`, `capture`, `area`, `relation`, `surface`, `stage`, `date`, `contents`, limited `sensitive`/`party`/`self.07`), and **human-only judgment axes** (`purpose`, `paper`, `retention`, `access`, `action`, `progress`, `due`). Never auto-assign human-only axes (e.g., never infer payment completion, retention policy, or paper disposal).
+- **Orthogonal Multi-Facet Co-Assignment**: Replace early single-`return` prose rules with independent facet evaluators (e.g., summary `clip*`, analytical prose `report*`, raw record `log*`) with section `position` tags so composite documents receive multiple co-assigned kinds without discarding valid prior labels.
+- **Window & Bilingual Coverage**: Expand heading scan windows beyond `480` chars (e.g., `1800` chars or overlapping `2000`-char windows across the first `6000` chars for `\f`-less `drive-mcp-text` streams), add bilingual accounting anchors (`T\d{13}`, `Invoice`/`Receipt`/`Statement`/`Quotation` + currency), publication structure-density heuristics, and scholarly identifiers (`DOI`, `ISSN`, `arXiv`).
+- **Strict Manual-Edit Protection**:
+  - Enforce a double barrier: (1) rule merge skips projection whenever `revision > 0` or `data IS NOT NULL`, and (2) atomic SQL update guards `WHERE file_key=? AND revision=0 AND data IS NULL`.
+  - Test against a synthetic manual-edit row (`revision=1, data=<json>`) on a staging DB copy before promotion, and validate all local payloads via `local_fields._validate(data, tokens)`.
+- **Non-Destructive Rule Versioning**: Bump `rule_set` (e.g., `evidence-1.3` → `evidence-1.4`); `UNIQUE(file_key, record_id, rule_set)` preserves prior classification history.
+
+### 4.2 Targeted LLM Usage & Detached Execution
+- **Where LLMs Are Used**: Strictly for stratified blind-sample audits (50–100 items per wave) to quantify precision/recall and distill new deterministic regex/structural rules, plus optional compressed-snippet review on tiny non-sensitive holdout sets. Never send full corpora or `restricted`/`sensitive` items to LLMs.
+- **Detached Batch Execution (`systemd-run --user`)**:
+  - Any extraction or OCR job lasting `> 5` minutes MUST run detached from the interactive LLM session (never hold an LLM turn in a polling/sleep loop):
+    ```sh
+    mountpoint -q <DATA_MOUNT>
+    systemd-run --user --unit <UNIT_NAME> \
+      --property=WorkingDirectory=<WORK_DIR> \
+      --property=StandardOutput=append:<WORK_DIR>/<PREFIX>_run.log \
+      --property=StandardError=append:<WORK_DIR>/<PREFIX>_run.log \
+      python3 <WORK_DIR>/run_tier3_ocr.py --mode queue --workers 2
+    ```
+  - Monitor progress asynchronously via atomic `<PREFIX>_progress.json` or `systemctl --user status <UNIT_NAME>`.
+
+### 4.3 Model / Effort Routing Table
+
+| Task Category | Recommended Model Tier & Effort | Notes |
+|---|---|---|
+| Mechanical batch launch, progress checks, JSONL ingest (`content --apply`), FTS index (`body_index.py`), `status` verification | Lightweight / fast execution model (low–medium effort) | Deterministic scripts do the heavy lifting; keep token spend minimal. |
+| Taxonomy design, `evidence-1.x` rule authoring, blind-sample error analysis, rule distillation, integrity audits, skill authoring | Higher-reasoning model (medium–high effort) | High leverage: one review wave improves tens of thousands of records at 0 runtime LLM cost. |
+
+---
+
+## 5. End-to-End Verification & Safe Rollback
+
+### 5.1 Pre-Apply Backup, Ingest, Index, Verify & Audit Sequence
+
+```sh
+# 0. Fail-closed mount check & pre-apply backup copy (never mutate <BASELINE_DB>)
+mountpoint -q <DATA_MOUNT>
+umask 077
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> copy --out <BACKUP_DIR>/pre_<RUN_ID>.sqlite3
+
+# 1. Dry-run content ingest & classification (rolls back automatically without --apply)
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> content --run <RUN_ID> --input <STAGED_JSONL>
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> classify --run <RUN_ID>
+
+# 2. Apply sequentially (single writer)
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> content --run <RUN_ID> --input <STAGED_JSONL> --apply
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> classify --run <RUN_ID> --apply
+
+# 3. Update incremental full-text search index
+python3 <SKILL_SCRIPTS>/body_index.py --db <DB_PATH>
+
+# 4. Deep integrity check & close run
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> finish --run <RUN_ID> --deep
+
+# 5. Confirm verified=="deep" and search_index.pending==0
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> status
+
+# 6. Fixed-seed stratified blind sample audit (50 items)
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> sample --run <RUN_ID> --batch <BATCH_ID> --size 50 --seed <SEED>
+```
+
+Additionally, run a read-only `local_fields._validate()` sweep over all non-null `current.data` rows (using `sqlite3` `mode=ro`) to confirm zero schema violations. For full blind evaluation after `sample`, follow with `catalog.py blind` → independent text-only review → `catalog.py review --apply`.
+
+### 5.2 Safe Rollback
+1. **Never** overwrite or mutate `<BASELINE_DB>` or `<CACHE_DIR>`.
+2. If dry-run deltas show unexpected spikes, `finish --deep` reports errors, `search_index.pending != 0`, or blind-sample precision regresses:
+   - Stop any running writer and restore `<DB_PATH>` from `<BACKUP_DIR>/pre_<RUN_ID>.sqlite3` (`catalog.py copy` or atomic `cp --preserve=mode` + `mv`).
+   - Quarantine failed JSONL batches and error logs in `<WORK_DIR>` for root-cause inspection.
+   - Never reuse a closed `<RUN_ID>` on subsequent retries.
+
+---
+
+## 6. Proven Behavior vs. Known Limitations / Unverified Extensions
+
+### Proven Behavior
+- Tier-1 Drive MCP `get_file_metadata(MAX_ALLOWED)` single-RPC extraction paired with Quality Gate v2 (`cmap_garbage_ratio >= 0.05` excluding Greek `U+0370..03FF`, `latin1_mojibake_ratio >= 0.04`, `fffd_ratio >= 0.01`, English ASCII pass on `jp_ratio < 0.05`, truncation flagging at `>= 70,000` chars).
+- Tier-2 local `PyMuPDF` text recovery (streaming GET `alt=media`, temp PDF removal in `finally`, blank vs. image-bearing page detection, `missing_pages`/`full_ocr` queue generation).
+- Tier-3 local non-destructive `tesserocr` (`cache` and `queue` modes, `1500 px` grayscale render, `psm=3` → `psm=1` retry on `conf < 40`, dynamic Tesseract/tesserocr version + tessdata SHA-256 provenance, `OMP_THREAD_LIMIT=1`).
+- End-to-end Schema v4 `catalog.py` dry-run → `--apply` → `body_index.py` → `finish --deep` → `status` → fixed-seed `sample` workflow and non-destructive `classification_log` rule versioning.
+
+### Known Limitations & Unverified Extensions
+- **Local VLM OCR Fallback**: Using a local vision-language model for severely degraded scans, handwriting, or complex tables is not yet validated for production batch throughput or accuracy.
+- **Uncapped Multi-Page OCR Waves**: Running OCR beyond initial `--max-pages-per-doc` preview caps on long scanned PDFs requires separate `--out-prefix` resumable state and explicit CPU/time budgeting.
+- **Bulk Legacy Image-Cache OCR & Large-Scale Image Triage**: Full-scale OCR across tens of thousands of legacy cached images and Stage 0/1/1.5 image triage remains only partially piloted; Drive MCP image snippets frequently return English AI captions rather than verbatim OCR.
+- **Unsupported Image Formats (`HEIF` / `GIF`)**: Drive MCP does not return snippets for `HEIF`/`GIF`; local decoding/OCR support is unverified.
+- **Single-Block `drive-mcp-text` Streams**: Tier-1 snippets omit `\f` page breaks and layout coordinates; multi-page structural classification relies on sliding character windows until replaced by Tier-2/Tier-3 page-mapped records.
