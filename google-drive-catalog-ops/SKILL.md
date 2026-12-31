@@ -38,6 +38,7 @@ Use this skill when:
    - **Never** use read-write mounts (e.g., `rclone` FUSE mounts) for catalog scans.
    - Use strictly **GET-only** Google Drive API v3 calls (`GET /files/{id}?fields=...`, `GET /files/{id}?alt=media`) or a read-only allowlisted Google Drive MCP client.
    - Drive API v3 metadata queries (`fields=`) SHOULD request `description,md5Checksum,sha1Checksum,sha256Checksum,headRevisionId,version`, persisting returned values into `inventory_hashes`, `inventory_descriptions` (files & folders; treat `description` as user text subject to zero-PII logging), and `inventory_versions.content_hash` (strongest available digest).
+   - **No Hash-Only Downloads (Metadata-First Checksum Policy)**: Never download file binaries solely to compute checksums. Save Drive-computed `md5`/`sha1`/`sha256` whenever Drive API metadata provides them (and leverage them opportunistically for change detection, exact-duplicate skipping, and integrity checks); compute local `sha256` only as a byproduct when already downloading a file for Tier 2 `PyMuPDF` or Tier 3 local OCR / text extraction.
    - Never create, move, rename, delete, relabel, change sharing settings, or write back to Google Drive.
    - Keep OAuth access tokens in memory only; refresh periodically (~20 min / `1200s`) or on HTTP `401`. Never persist tokens to disk or logs.
 3. **Immutable Baseline, Working Copy & Fail-Closed Mount Guard**:
