@@ -1,0 +1,39 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/plugin-creator",
+  "items": [
+    {
+      "id": "plugin-creator:create-plugin",
+      "name": "create-plugin",
+      "purpose_ja": "プラグインを新規作成する",
+      "branch": "codex/plugins/plugin-creator",
+      "plugin_version": "0.1.28",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/create-plugin",
+      "files": 9
+    },
+    {
+      "id": "plugin-creator:prepare-plugin-submission",
+      "name": "prepare-plugin-submission",
+      "purpose_ja": "公開申請に向けてプラグインを点検・準備する",
+      "branch": "codex/plugins/plugin-creator",
+      "plugin_version": "0.1.28",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/prepare-plugin-submission",
+      "files": 4
+    },
+    {
+      "id": "plugin-creator:update-plugin",
+      "name": "update-plugin",
+      "purpose_ja": "既存のカスタムプラグインを点検・修正・拡張する",
+      "branch": "codex/plugins/plugin-creator",
+      "plugin_version": "0.1.28",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/update-plugin",
+      "files": 3
+    }
+  ]
+}
