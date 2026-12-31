@@ -1,0 +1,39 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/work-pets",
+  "items": [
+    {
+      "id": "work-pets:create-pet",
+      "name": "create-pet",
+      "purpose_ja": "ChatGPT Work用のアニメーション付きペットを作成・検証する",
+      "branch": "codex/plugins/work-pets",
+      "plugin_version": "0.1.10",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/create-pet",
+      "files": 25
+    },
+    {
+      "id": "work-pets:pets",
+      "name": "pets",
+      "purpose_ja": "ペットの一覧、選択、ダウンロード、削除を管理する",
+      "branch": "codex/plugins/work-pets",
+      "plugin_version": "0.1.10",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/pets",
+      "files": 2
+    },
+    {
+      "id": "work-pets:update-pet",
+      "name": "update-pet",
+      "purpose_ja": "既存のカスタムペットを確認・修正・更新する",
+      "branch": "codex/plugins/work-pets",
+      "plugin_version": "0.1.10",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/update-pet",
+      "files": 4
+    }
+  ]
+}
