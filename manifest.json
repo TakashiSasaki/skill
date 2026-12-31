@@ -1,0 +1,28 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/sites",
+  "items": [
+    {
+      "id": "sites:sites",
+      "name": "sites",
+      "purpose_ja": "ウェブサイトやランディングページを制作する",
+      "branch": "codex/plugins/sites",
+      "plugin_version": "1.1.7",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/sites",
+      "files": 134
+    },
+    {
+      "id": "sites:sites-remix",
+      "name": "sites-remix",
+      "purpose_ja": "Sitesで制作されたサイトをもとに別のサイトを作る",
+      "branch": "codex/plugins/sites",
+      "plugin_version": "1.1.7",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/sites-remix",
+      "files": 2
+    }
+  ]
+}
