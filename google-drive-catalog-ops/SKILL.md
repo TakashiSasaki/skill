@@ -20,6 +20,8 @@ Use this skill when:
 
 **Relationship to `maintain-drive-catalog`**:
 - `maintain-drive-catalog` defines the canonical SQLite schema, `catalog.py`/`body_index.py` contracts, packet schemas, and privacy invariants.
+- For the complete Schema v4 table/view/index reference and architectural rationale, see `maintain-drive-catalog/references/schema.md`.
+- For parameterized GET-only Drive API v3 metadata backfills (`inventory_hashes`, `inventory_versions`, `inventory_descriptions`), use `google-drive-catalog-ops/scripts/backfill_drive_metadata.py` (`--dry-run` default, `--apply` to commit).
 - `google-drive-catalog-ops` provides the single-canonical-catalog handoff protocol, scalable extraction triage waterfall, exact Quality Gate v2 thresholds, non-destructive local OCR runbook, deterministic taxonomy/rule patterns, and detached batch operations built on top of those contracts.
 
 ---
