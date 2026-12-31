@@ -43,6 +43,36 @@ CREATE TABLE active_kinds(file_key INTEGER REFERENCES files, kind TEXT NOT NULL 
 CREATE TABLE active_roles(file_key INTEGER REFERENCES files, role TEXT NOT NULL REFERENCES roles);
 CREATE TABLE active_tags(file_key INTEGER REFERENCES files,axis TEXT NOT NULL REFERENCES axes,opt TEXT,value TEXT,position TEXT,FOREIGN KEY(axis,opt) REFERENCES options(axis,opt));
 CREATE TABLE round3(file_key INTEGER PRIMARY KEY REFERENCES files,method TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS inventory_hashes(
+ file_key INTEGER PRIMARY KEY REFERENCES files(file_key),
+ md5 TEXT CHECK(md5 IS NULL OR length(md5)=32),
+ sha1 TEXT CHECK(sha1 IS NULL OR length(sha1)=40),
+ sha256 TEXT CHECK(sha256 IS NULL OR length(sha256)=64),
+ source_modified TEXT,
+ observed_utc TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS inventory_descriptions(
+ entity_type TEXT NOT NULL CHECK(entity_type IN ('file','folder')),
+ drive_id TEXT NOT NULL,
+ file_key INTEGER REFERENCES files(file_key),
+ folder_id TEXT REFERENCES folders(folder_id),
+ description TEXT NOT NULL,
+ source_modified TEXT,
+ observed_utc TEXT NOT NULL,
+ PRIMARY KEY(entity_type, drive_id),
+ CHECK((entity_type='file' AND file_key IS NOT NULL AND folder_id IS NULL)
+    OR (entity_type='folder' AND folder_id IS NOT NULL AND file_key IS NULL))
+);
+CREATE TABLE IF NOT EXISTS derived_keywords(
+ file_key INTEGER NOT NULL REFERENCES files(file_key),
+ record_id INTEGER REFERENCES content_records(record_id),
+ keyword TEXT NOT NULL CHECK(length(trim(keyword))>0),
+ method TEXT NOT NULL,
+ model TEXT NOT NULL DEFAULT '',
+ score REAL,
+ created_utc TEXT NOT NULL,
+ PRIMARY KEY(file_key, keyword, method)
+);
 CREATE INDEX idx_terms ON aliases(term);
 CREATE UNIQUE INDEX ix_primary ON file_kinds(file_key) WHERE representative=1;
 CREATE INDEX ix_kind ON file_kinds(kind,file_key);
@@ -64,6 +94,12 @@ CREATE INDEX ix_files_bytes ON files(size_bytes DESC,file_key);
 CREATE INDEX ix_files_format ON files(format,modified_utc DESC);
 CREATE INDEX ix_files_shared ON files(shared,modified_utc DESC);
 CREATE INDEX ix_round3 ON round3(method);
+CREATE INDEX IF NOT EXISTS idx_inventory_hashes_sha256 ON inventory_hashes(sha256) WHERE sha256 IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_inventory_hashes_md5 ON inventory_hashes(md5) WHERE md5 IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_inventory_descriptions_file_key ON inventory_descriptions(file_key) WHERE file_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_inventory_descriptions_folder_id ON inventory_descriptions(folder_id) WHERE folder_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_derived_keywords_keyword ON derived_keywords(keyword);
+CREATE INDEX IF NOT EXISTS idx_derived_keywords_file_key ON derived_keywords(file_key);
 CREATE VIEW catalog AS
 SELECT f.file_key,f.drive_file_id,f.title,f.path,f.parent_id,f.format,f.mime_type,f.extension,f.size_bytes,
  f.created_utc,f.modified_utc,f.shared,c.status,c.topic,f.sample_id,f.batch, f.common_term, f.review,

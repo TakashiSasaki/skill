@@ -1,5 +1,10 @@
 {
   "schema_version": 4,
+  "schema_extensions": [
+    "inventory_hashes",
+    "inventory_descriptions",
+    "derived_keywords"
+  ],
   "text_index_schema_version": 2,
   "vocabulary_version": "1.0.0",
   "vocabulary_sha256": "4216a5b876d75f1c3574dfafa3399e6c51cd9e27b205619b63223fe86332b912",

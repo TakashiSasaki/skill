@@ -37,6 +37,7 @@ Use this skill when:
 2. **Read-Only Drive Enforcement**:
    - **Never** use read-write mounts (e.g., `rclone` FUSE mounts) for catalog scans.
    - Use strictly **GET-only** Google Drive API v3 calls (`GET /files/{id}?fields=...`, `GET /files/{id}?alt=media`) or a read-only allowlisted Google Drive MCP client.
+   - Drive API v3 metadata queries (`fields=`) SHOULD request `description,md5Checksum,sha1Checksum,sha256Checksum,headRevisionId,version`, persisting returned values into `inventory_hashes`, `inventory_descriptions` (files & folders; treat `description` as user text subject to zero-PII logging), and `inventory_versions.content_hash` (strongest available digest).
    - Never create, move, rename, delete, relabel, change sharing settings, or write back to Google Drive.
    - Keep OAuth access tokens in memory only; refresh periodically (~20 min / `1200s`) or on HTTP `401`. Never persist tokens to disk or logs.
 3. **Immutable Baseline, Working Copy & Fail-Closed Mount Guard**:
@@ -153,6 +154,7 @@ Keep bulk extraction and rule evaluation 100% deterministic:
   - Enforce a double barrier: (1) rule merge skips projection whenever `revision > 0` or `data IS NOT NULL`, and (2) atomic SQL update guards `WHERE file_key=? AND revision=0 AND data IS NULL`.
   - Test against a synthetic manual-edit row (`revision=1, data=<json>`) on a staging DB copy before promotion, and validate all local payloads via `local_fields._validate(data, tokens)`.
 - **Non-Destructive Rule Versioning**: Bump `rule_set` (e.g., `evidence-1.3` → `evidence-1.4`); `UNIQUE(file_key, record_id, rule_set)` preserves prior classification history.
+- **Keyword Provenance Separation**: Persist NLP/LLM-inferred keywords strictly in `derived_keywords` with full provenance (`record_id`, `method`, `model`, `score`, `created_utc`), separate from raw Drive metadata (`inventory_hashes`, `inventory_descriptions`) and manual edits (`current.data` / `revisions`).
 
 ### 4.2 Targeted LLM Usage & Detached Execution
 - **Where LLMs Are Used**: Strictly for stratified blind-sample audits (50–100 items per wave) to quantify precision/recall and distill new deterministic regex/structural rules, plus optional compressed-snippet review on tiny non-sensitive holdout sets. Never send full corpora or `restricted`/`sensitive` items to LLMs.

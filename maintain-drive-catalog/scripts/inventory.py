@@ -19,6 +19,7 @@ FOLDER='application/vnd.google-apps.folder'
 SHORTCUT='application/vnd.google-apps.shortcut'
 JST=timezone(timedelta(hours=9))
 ID_RE=re.compile(r'^[a-zA-Z0-9_-]{1,250}$')
+HEX_RE=re.compile(r'^[0-9a-f]+$')
 SECRETS={'authorization','access_token','refresh_token','accesstoken','download_url','downloadurl',
          'page_token','nextpagetoken','file_uri','b64_string','bearer','cookie','set-cookie',
          'client_secret','id_token','private_key','refreshtoken'}
@@ -87,6 +88,17 @@ def object_type(m):
     return 'folder' if m==FOLDER else ('shortcut' if m==SHORTCUT else 'file')
 
 
+def _clean_hex(value,expected_len,label):
+    if value is None or value=='':
+        return None
+    if not isinstance(value,str):
+        raise ValueError(f'Invalid {label}')
+    cleaned=value.lower()
+    if len(cleaned)!=expected_len or not HEX_RE.fullmatch(cleaned):
+        raise ValueError(f'Invalid {label}')
+    return cleaned
+
+
 def normalize(row):
     """Accept the Drive API's fields or connector equivalents. Keep the envelope as supplied."""
     i=identifier(row.get('id') or row.get('drive_file_id'))
@@ -111,10 +123,28 @@ def normalize(row):
     if shared is not None and shared not in (1,0):raise ValueError('Invalid shared flag')
     if row.get('trashed') or row.get('driveId') or row.get('drive_id'):
         raise ValueError('Manifest contains trash or a different drive')
-    digest=next((algorithm+':'+str(row[algorithm]).lower() for algorithm in
-                 ('sha256Checksum','sha1Checksum','md5Checksum') if row.get(algorithm)),None)
+    md5=_clean_hex(row.get('md5Checksum'),32,'md5Checksum')
+    sha1=_clean_hex(row.get('sha1Checksum'),40,'sha1Checksum')
+    sha256=_clean_hex(row.get('sha256Checksum'),64,'sha256Checksum')
+    has_description_key='description' in row
+    raw_desc=row.get('description')
+    if raw_desc is None:
+        description=None
+    else:
+        if not isinstance(raw_desc,str) or '\x00' in raw_desc:
+            raise ValueError('Invalid description')
+        raw_desc.encode('utf8')
+        stripped_desc=raw_desc.strip()
+        description=stripped_desc if stripped_desc else None
+    digest=(
+        f'sha256Checksum:{sha256}' if sha256 else
+        f'sha1Checksum:{sha1}' if sha1 else
+        f'md5Checksum:{md5}' if md5 else None
+    )
     return dict(id=i,kind=kind,parent=parent,mime=mime,name=name,mt=mt,ct=ct,size=size,shared=shared,
-                digest=digest,version=row.get('version'),head=row.get('headRevisionId'),raw=row)
+                digest=digest,md5=md5,sha1=sha1,sha256=sha256,
+                description=description,has_description_key=has_description_key,
+                version=row.get('version'),head=row.get('headRevisionId'),raw=row)
 
 
 def read_manifest(path):
@@ -282,6 +312,30 @@ def apply_inventory(d,run,path,*,full=False,preview=True):
         links={v[0] for v in d.execute('SELECT drive_file_id FROM shortcuts')}
         counts=Counter(v['parent'] for v in objects.values())
         start_run(d,run,'Drive metadata and body enrichment')
+        d.execute('''CREATE TABLE IF NOT EXISTS inventory_hashes(
+         file_key INTEGER PRIMARY KEY REFERENCES files(file_key),
+         md5 TEXT CHECK(md5 IS NULL OR length(md5)=32),
+         sha1 TEXT CHECK(sha1 IS NULL OR length(sha1)=40),
+         sha256 TEXT CHECK(sha256 IS NULL OR length(sha256)=64),
+         source_modified TEXT,
+         observed_utc TEXT NOT NULL
+        )''')
+        d.execute('CREATE INDEX IF NOT EXISTS idx_inventory_hashes_sha256 ON inventory_hashes(sha256) WHERE sha256 IS NOT NULL')
+        d.execute('CREATE INDEX IF NOT EXISTS idx_inventory_hashes_md5 ON inventory_hashes(md5) WHERE md5 IS NOT NULL')
+        d.execute('''CREATE TABLE IF NOT EXISTS inventory_descriptions(
+         entity_type TEXT NOT NULL CHECK(entity_type IN ('file','folder')),
+         drive_id TEXT NOT NULL,
+         file_key INTEGER REFERENCES files(file_key),
+         folder_id TEXT REFERENCES folders(folder_id),
+         description TEXT NOT NULL,
+         source_modified TEXT,
+         observed_utc TEXT NOT NULL,
+         PRIMARY KEY(entity_type, drive_id),
+         CHECK((entity_type='file' AND file_key IS NOT NULL AND folder_id IS NULL)
+            OR (entity_type='folder' AND folder_id IS NOT NULL AND file_key IS NULL))
+        )''')
+        d.execute('CREATE INDEX IF NOT EXISTS idx_inventory_descriptions_file_key ON inventory_descriptions(file_key) WHERE file_key IS NOT NULL')
+        d.execute('CREATE INDEX IF NOT EXISTS idx_inventory_descriptions_folder_id ON inventory_descriptions(folder_id) WHERE folder_id IS NOT NULL')
         # A complete scan must be asserted by the collector. Raw observations are immutable.
         events={}
         for i,v in objects.items():
@@ -307,6 +361,14 @@ def apply_inventory(d,run,path,*,full=False,preview=True):
               indexed_children=excluded.indexed_children''',
               (i,v['parent'],v['name'] if i!=root else folderpath,folderpath,v['shared'],depth,v['mt'],v['ct'],
                int(v['raw'].get('pages_scanned',p['pages'] if p else 0)),counts[i] if full else (p['indexed_children'] if p else 0)))
+            folder_changed=bool(p and v['mt'] and p['modified_utc'] and not iso_match(v['mt'],p['modified_utc']))
+            folder_mt=p['modified_utc'] if (p and v['mt'] and p['modified_utc'] and iso_match(v['mt'],p['modified_utc'])) else (v['mt'] or (p['modified_utc'] if p else None))
+            if v['description'] is not None:
+                d.execute('''INSERT OR REPLACE INTO inventory_descriptions(
+                          entity_type,drive_id,file_key,folder_id,description,source_modified,observed_utc)
+                          VALUES('folder',?,NULL,?,?,?,?)''',(i,i,v['description'],folder_mt,when))
+            elif v['has_description_key'] or folder_changed:
+                d.execute("DELETE FROM inventory_descriptions WHERE entity_type='folder' AND drive_id=?",(i,))
         for i,v in objects.items():
             if v['kind']=='folder':continue
             name,mt,ct,shared,par,mime,size=(v[x] for x in ('name','mt','ct','shared','parent','mime','size'))
@@ -323,6 +385,7 @@ def apply_inventory(d,run,path,*,full=False,preview=True):
             key=existing.get(i)
             if key is None:
                 facts['new']+=1
+                changed=False
                 key=d.execute('''INSERT INTO files(drive_file_id,parent_id,title,path,mime_type,modified_utc,created_utc,
                      day,shared,size_bytes,extension,format_code,format,initial_status,summary)
                      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'未分類','メタデータ取得。本文未判定。')''',
@@ -330,9 +393,12 @@ def apply_inventory(d,run,path,*,full=False,preview=True):
                 baseline(d,key,tokens)
                 state,why=plan_row(name,code,size)
                 set_queue(d,run,key,state,why,False)
+                out_md5,out_sha1,out_sha256=v['md5'],v['sha1'],v['sha256']
             else:
-                prev=d.execute('''SELECT f.*,v.content_hash,v.head_revision,v.last_version
-                               FROM files f LEFT JOIN inventory_versions v USING(file_key) WHERE file_key=?''',(key,)).fetchone()
+                prev=d.execute('''SELECT f.*,v.content_hash,v.head_revision,v.last_version,
+                               h.md5 AS prev_md5,h.sha1 AS prev_sha1,h.sha256 AS prev_sha256
+                               FROM files f LEFT JOIN inventory_versions v USING(file_key)
+                               LEFT JOIN inventory_hashes h USING(file_key) WHERE f.file_key=?''',(key,)).fetchone()
                 if prev['modified_utc'] and timestamp(mt)<timestamp(prev['modified_utc']):
                     facts['older_held']+=1
                     d.execute("INSERT OR REPLACE INTO inventory_status VALUES(?,?,'review','古い版のメタデータを保留')",(key,run))
@@ -343,7 +409,15 @@ def apply_inventory(d,run,path,*,full=False,preview=True):
                 if shared is None:shared=prev['shared']
                 if size is None and same:size=prev['size_bytes']
                 diff_size=size is not None and prev['size_bytes'] is not None and size!=prev['size_bytes']
-                diff_hash=bool(v['digest'] and prev['content_hash'] and v['digest'].partition(':')[0]==prev['content_hash'].partition(':')[0] and v['digest']!=prev['content_hash'])
+                prev_hashes={'sha256':prev['prev_sha256'],'sha1':prev['prev_sha1'],'md5':prev['prev_md5']}
+                if prev['content_hash'] and ':' in prev['content_hash']:
+                    alg_key,_,alg_val=prev['content_hash'].partition(':')
+                    alg_name={'sha256Checksum':'sha256','sha1Checksum':'sha1','md5Checksum':'md5'}.get(alg_key)
+                    if alg_name and not prev_hashes[alg_name]:prev_hashes[alg_name]=alg_val.lower()
+                diff_hash=(
+                    bool(v['digest'] and prev['content_hash'] and v['digest'].partition(':')[0]==prev['content_hash'].partition(':')[0] and v['digest']!=prev['content_hash'])
+                    or any(bool(v[alg] and prev_hashes[alg] and v[alg]!=prev_hashes[alg]) for alg in ('sha256','sha1','md5'))
+                )
                 diff_head=bool(v['head'] and prev['head_revision'] and v['head']!=prev['head_revision'])
                 changed=not same or mime!=prev['mime_type'] or diff_size or diff_hash or diff_head
                 renamed=name!=prev['title'] or where!=prev['path'] or par!=prev['parent_id']
@@ -360,15 +434,35 @@ def apply_inventory(d,run,path,*,full=False,preview=True):
                     state,why=plan_row(name,code,size)
                     if state=='pending':state,why='refresh','更新版の再取得待ち'
                     set_queue(d,run,key,state,why,False)
-                elif renamed:
-                    facts['moved_or_renamed']+=1
-                    refresh_search(d,key,tokens)
-                else:facts['unchanged']+=1
-                if not changed:
-                    v['digest']=v['digest'] or prev['content_hash']
+                    out_md5,out_sha1,out_sha256=v['md5'],v['sha1'],v['sha256']
+                else:
+                    if renamed:
+                        facts['moved_or_renamed']+=1
+                        refresh_search(d,key,tokens)
+                    else:facts['unchanged']+=1
+                    out_md5=v['md5'] or prev['prev_md5']
+                    out_sha1=v['sha1'] or prev['prev_sha1']
+                    out_sha256=v['sha256'] or prev['prev_sha256']
+                    best_digest=(
+                        f'sha256Checksum:{out_sha256}' if out_sha256 else
+                        f'sha1Checksum:{out_sha1}' if out_sha1 else
+                        f'md5Checksum:{out_md5}' if out_md5 else None
+                    )
+                    v['digest']=best_digest or v['digest'] or prev['content_hash']
                     v['head']=v['head'] or prev['head_revision']
                     v['version']=v['version'] or prev['last_version']
             d.execute('INSERT OR REPLACE INTO inventory_versions VALUES(?,?,?,?,?)',(key,events[i],v['digest'],v['version'],v['head']))
+            if out_md5 or out_sha1 or out_sha256:
+                d.execute('''INSERT OR REPLACE INTO inventory_hashes(file_key,md5,sha1,sha256,source_modified,observed_utc)
+                          VALUES(?,?,?,?,?,?)''',(key,out_md5,out_sha1,out_sha256,mt,when))
+            elif changed:
+                d.execute('DELETE FROM inventory_hashes WHERE file_key=?',(key,))
+            if v['description'] is not None:
+                d.execute('''INSERT OR REPLACE INTO inventory_descriptions(
+                          entity_type,drive_id,file_key,folder_id,description,source_modified,observed_utc)
+                          VALUES('file',?,?,NULL,?,?,?)''',(i,key,v['description'],mt,when))
+            elif v['has_description_key'] or changed:
+                d.execute("DELETE FROM inventory_descriptions WHERE entity_type='file' AND drive_id=?",(i,))
             d.execute("INSERT OR REPLACE INTO inventory_status VALUES(?,?,'listed','')",(key,run))
         for i in changed_paths:
             for key,ident in d.execute('SELECT file_key,drive_file_id FROM files WHERE parent_id=? AND path<>?',(i,paths[i][0])):

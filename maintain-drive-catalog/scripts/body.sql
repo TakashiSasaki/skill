@@ -17,6 +17,30 @@ CREATE INDEX event_by_id ON drive_events(drive_id, event_id);
 CREATE TABLE inventory_status(
  file_key INTEGER PRIMARY KEY REFERENCES files, run_id TEXT NOT NULL REFERENCES ingestion_runs, availability TEXT NOT NULL, note TEXT
 );
+CREATE TABLE IF NOT EXISTS inventory_hashes(
+ file_key INTEGER PRIMARY KEY REFERENCES files(file_key),
+ md5 TEXT CHECK(md5 IS NULL OR length(md5)=32),
+ sha1 TEXT CHECK(sha1 IS NULL OR length(sha1)=40),
+ sha256 TEXT CHECK(sha256 IS NULL OR length(sha256)=64),
+ source_modified TEXT,
+ observed_utc TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_inventory_hashes_sha256 ON inventory_hashes(sha256) WHERE sha256 IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_inventory_hashes_md5 ON inventory_hashes(md5) WHERE md5 IS NOT NULL;
+CREATE TABLE IF NOT EXISTS inventory_descriptions(
+ entity_type TEXT NOT NULL CHECK(entity_type IN ('file','folder')),
+ drive_id TEXT NOT NULL,
+ file_key INTEGER REFERENCES files(file_key),
+ folder_id TEXT REFERENCES folders(folder_id),
+ description TEXT NOT NULL,
+ source_modified TEXT,
+ observed_utc TEXT NOT NULL,
+ PRIMARY KEY(entity_type, drive_id),
+ CHECK((entity_type='file' AND file_key IS NOT NULL AND folder_id IS NULL)
+    OR (entity_type='folder' AND folder_id IS NOT NULL AND file_key IS NULL))
+);
+CREATE INDEX IF NOT EXISTS idx_inventory_descriptions_file_key ON inventory_descriptions(file_key) WHERE file_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_inventory_descriptions_folder_id ON inventory_descriptions(folder_id) WHERE folder_id IS NOT NULL;
 CREATE TABLE content_records(
  record_id INTEGER PRIMARY KEY, run_id TEXT NOT NULL REFERENCES ingestion_runs,
  file_key INTEGER NOT NULL REFERENCES files, source_modified TEXT, collected_at TEXT,
@@ -75,6 +99,18 @@ CREATE TABLE prior_observations(
  file_key INTEGER REFERENCES files, source TEXT NOT NULL, observation TEXT NOT NULL,
  PRIMARY KEY (file_key,source)
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS derived_keywords(
+ file_key INTEGER NOT NULL REFERENCES files(file_key),
+ record_id INTEGER REFERENCES content_records(record_id),
+ keyword TEXT NOT NULL CHECK(length(trim(keyword))>0),
+ method TEXT NOT NULL,
+ model TEXT NOT NULL DEFAULT '',
+ score REAL,
+ created_utc TEXT NOT NULL,
+ PRIMARY KEY(file_key, keyword, method)
+);
+CREATE INDEX IF NOT EXISTS idx_derived_keywords_keyword ON derived_keywords(keyword);
+CREATE INDEX IF NOT EXISTS idx_derived_keywords_file_key ON derived_keywords(file_key);
 CREATE VIEW body_parts AS
  SELECT r.file_key,r.record_id,p.stream,p.part_no,p.offset_chars,b.characters,b.body
  FROM content_records r JOIN content_parts p USING(record_id) JOIN body_blocks b USING(block_id);
