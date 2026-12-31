@@ -1,0 +1,4 @@
+interface:
+  display_name: "エージェントの会話のアーカイブ"
+  short_description: "別のエージェントの会話を指定範囲で保管し、内容と復元方法を確認する"
+  default_prompt: "$conversation-archive を使い、指定した会話だけを保管し、変更結果と復元方法を確認してください。"
