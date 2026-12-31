@@ -1,0 +1,17 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/defense-factory",
+  "items": [
+    {
+      "id": "defense-factory:codex-security-cloud",
+      "name": "codex-security-cloud",
+      "purpose_ja": "Codex Security Cloudでのスキャン設定と結果確認を支援する",
+      "branch": "codex/plugins/defense-factory",
+      "plugin_version": "0.1.24",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/codex-security-cloud",
+      "files": 2
+    }
+  ]
+}
