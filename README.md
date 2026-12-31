@@ -1,12 +1,21 @@
-# Codex 用のカスタムスキル
+# 会話を整理する2つのスキル
 
-`codex/custom` は独立したブランチです。各スキルを直下のディレクトリに収めています。
+考えかけの相談を探したいときは、まず会話の内容を調べます。終わった用事を一覧から外したり、以前の会話を一覧に戻したりする操作は、別に頼めます。
 
-| スキル | できること | 人向けの資料 |
+**[2ページの早見表を読む（PDF）](conversation-guide.ja.pdf)**　架空の8件を例に、候補に挙がった3件のうち、実際に保管したのが1件だった理由を説明します。
+
+| やりたいこと | こんなふうに頼めます | エージェント用の手順 |
 |---|---|---|
-| [conversation-triage](conversation-triage/SKILL.md) | 会話の本文と作業記録から、再開したい問い、次の作業、アーカイブ候補を整理します。履歴は変更しません。 | [使い方・設計の理由・実験報告](conversation-triage/docs/README.md) |
-| [conversation-archive](conversation-archive/SKILL.md) | 許可された会話の保管・復元を自分で実行するか、別のエージェントに依頼し、内容と影響範囲を照合します。 | [自然言語の依頼例](conversation-archive/references/delegation.ja.md)・[実験結果と判断の理由](conversation-archive/references/experience.ja.md) |
+| [続きを考えたい会話を見つける](conversation-triage/README.md) | 「先週の Hermes で、私が決めることを先に教えて。完了した単発の依頼も理由付きで挙げて」 | [conversation-triage](conversation-triage/SKILL.md) |
+| [終わった会話を保管する・戻す](conversation-archive/README.md) | 「前の表の 03〜05 のうち、今も完了している分だけ保管して」や「今回保管した 03 だけ戻して」 | [conversation-archive](conversation-archive/SKILL.md) |
 
-分類結果の A は整理候補です。アーカイブする依頼があるときだけ実行段階に進みます。対象の ID と操作が明確なら、実行スキル単独でも利用できます。
+**候補を見ただけでは履歴は変わりません。** 保管すると本文を残したまま通常の一覧から外れます。対象が決まっていれば、保管や復元だけを頼めます。
 
-使いたいスキルのディレクトリを丸ごと取得してください。手順から参照するスクリプトや資料も含まれます。
+## 使い始めるには
+
+`codex/custom` は独立したブランチです。使うスキルのディレクトリを丸ごと取得すると、手順、スクリプト、説明資料がそろいます。Codex の個人用スキルとして使う場合は、たとえば `~/.codex/skills/conversation-triage/SKILL.md` という配置になります。スキルを入れても、他のサービスの会話を読む権限や変更する権限が新たに付くことはありません。
+
+## 判断の理由や実験を知りたいとき
+
+- [分類の基準、設計の背景、モデルを比較した実験](conversation-triage/docs/README.md)
+- [保管を別のエージェントに依頼する方法](conversation-archive/references/delegation.ja.md)と[実際に試して分かったこと](conversation-archive/references/experience.ja.md)
