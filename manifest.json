@@ -1,0 +1,39 @@
+{
+  "snapshot": "2026-12-31 00:35 UTC",
+  "branch": "codex/plugins/cloud-environment",
+  "items": [
+    {
+      "id": "cloud-environment:cloud-desktop",
+      "name": "cloud-desktop",
+      "purpose_ja": "共有のブラウザやデスクトップを操作して画面や動作を確認する",
+      "branch": "codex/plugins/cloud-environment",
+      "plugin_version": "0.2.25",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/cloud-desktop",
+      "files": 1
+    },
+    {
+      "id": "cloud-environment:cloud-environment-runtime",
+      "name": "cloud-environment-runtime",
+      "purpose_ja": "Codex Cloudの実行環境の設定や問題を調べる",
+      "branch": "codex/plugins/cloud-environment",
+      "plugin_version": "0.2.25",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/runtime",
+      "files": 11
+    },
+    {
+      "id": "cloud-environment:iphone-ipad-apps-and-games",
+      "name": "iphone-ipad-apps-and-games",
+      "purpose_ja": "SwiftUIでiPhone・iPad向けアプリやゲームを作って試す",
+      "branch": "codex/plugins/cloud-environment",
+      "plugin_version": "0.2.25",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/iphone-ipad-apps-and-games",
+      "files": 5
+    }
+  ]
+}
