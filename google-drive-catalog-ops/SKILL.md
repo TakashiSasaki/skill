@@ -122,6 +122,15 @@ Use this skill when:
   - Standard worker flags: `--mode {cache,queue}`, `--limit <N>`, `--max-pages-per-doc <N>`, `--workers {1,2,3}`, `--priority full_ocr,missing_pages`.
   - Separate resumable state files per mode/wave (e.g., via `--out-prefix <PREFIX>` emitting `<PREFIX>_staged.jsonl`, `<PREFIX>_done.log`, `<PREFIX>_errors.jsonl`, `<PREFIX>_progress.json`) so a later uncapped multi-page OCR wave does not skip partially-OCRed documents recorded in an earlier `--max-pages-per-doc` wave's `done.log`.
 
+### Tier 3.5: Selective Local VLM OCR Fallback & CPU/ARM64 Pitfalls
+- **Scope & Routing**: Keep `tesserocr` as the primary bulk OCR engine on CPU-only hosts. Restrict local VLM OCR (`llama-server` + compact multimodal GGUF) strictly to small, high-value low-confidence fallback sets (e.g., `ocr_score < 40`, handwriting, or complex tables — tens of pages), or offload larger batches to a GPU peer. Record host-specific throughput/RAM benchmarks and GPU peer endpoints in shared memory (e.g., Mnemosyne) rather than in this host-independent skill.
+- **CPU / ARM64 Thread & Projector Quantization Pitfalls**:
+  - Never let `tesserocr`'s `OMP_NUM_THREADS=1` / `OMP_THREAD_LIMIT=1` leak into `llama-server`; unset them and pass explicit thread flags (e.g., `-t <N> -tb <N> -np 1`).
+  - On ARM64 CPUs lacking hardware `bf16` instructions (e.g., `asimddp` without `bf16`), avoid `mmproj-BF16` vision projectors (which incur severe software-emulation slowdowns) and use quantized integer dot-product projectors (e.g., `mmproj-Q8_0`).
+- **Degeneration Guard & History Separation**:
+  - Guard against VLM repetition/whitespace loops (`finish_reason="length"` with very few non-whitespace chars) using `repeat_penalty` and a stripped-chars-to-tokens sanity check before accepting output.
+  - Persist VLM outputs under a separate extractor (e.g., `extractor="vlm-ocr"`) in `content_records` so existing `tesserocr` history is preserved.
+
 ### Offline Subtree Structural Triage (`subtree_triage.py` `0.2.0`) & Adaptive Media Probe
 Run `<SKILL_SCRIPTS>/subtree_triage.py` strictly read-only (`?mode=ro`) at **0 LLM / 0 Drive API cost** before large extraction or OCR waves to collapse non-document subtrees and prioritize actionable `pending` items:
 - **Safe Structural Layer (`--mode safe`, default)**:
@@ -233,7 +242,7 @@ Additionally, run a read-only `local_fields._validate()` sweep over all non-null
 - End-to-end Schema v4 `catalog.py` dry-run → `--apply` → `body_index.py` → `finish --deep` → `status` → fixed-seed `sample` workflow and non-destructive `classification_log` rule versioning.
 
 ### Known Limitations & Unverified Extensions
-- **Local VLM OCR Fallback**: Using a local vision-language model for severely degraded scans, handwriting, or complex tables is not yet validated for production batch throughput or accuracy.
+- **Local VLM OCR Fallback**: Selective CPU/ARM64 local VLM OCR runtime constraints and pitfalls are documented in Tier 3.5, but production batch accuracy, hallucination rates on degraded scans, and automated Tier 3 → Tier 3.5 escalation remain unverified (keep host-specific benchmark numbers in shared memory, not in the skill).
 - **Uncapped Multi-Page OCR Waves**: Running OCR beyond initial `--max-pages-per-doc` preview caps on long scanned PDFs requires separate `--out-prefix` resumable state and explicit CPU/time budgeting.
 - **Bulk Legacy Image-Cache OCR & Large-Scale Image Triage**: Full-scale OCR across tens of thousands of legacy cached images and Stage 0/1/1.5 image triage remains only partially piloted; Drive MCP image snippets frequently return English AI captions rather than verbatim OCR.
 - **Unsupported Image Formats (`HEIF` / `GIF`)**: Drive MCP does not return snippets for `HEIF`/`GIF`; local decoding/OCR support is unverified.
