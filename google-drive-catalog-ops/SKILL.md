@@ -110,17 +110,29 @@ Use this skill when:
 ### Tier 3: Local Non-Destructive `tesserocr` OCR
 - **Runtime & Thread Guardrails**:
   - Export `OMP_THREAD_LIMIT=1`, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1` before importing OCR/imaging libraries.
-  - Use thread-local `tesserocr.PyTessBaseAPI(path=<TESSDATA_DIR>, lang="jpn+eng", psm=PSM.AUTO)` with bounded worker concurrency (`--workers {1,2,3}`).
+  - Use thread-local `tesserocr.PyTessBaseAPI(path=<TESSDATA_DIR>, lang="jpn+eng", oem=OEM.LSTM_ONLY, psm=PSM.AUTO)` with bounded worker concurrency (`--workers {1,2,3}`). Explicitly pin `oem=OEM.LSTM_ONLY` and separate `tessdata` directories when comparing model packs (`tessdata_fast` vs. `tessdata_best`).
   - **OS-Standard Python Strategy**: Prefer the OS-standard `python3` with system packages (`tesseract-ocr`, `python3-tesserocr`, `python3-pil`, `python3-fitz` / `pymupdf`) when available, avoiding multi-virtualenv drift across workers and systemd units.
-- **Rendering & Adaptive PSM Fallback**:
+- **Rendering, Adaptive PSM Fallback & Model Trade-offs**:
   - `cache` mode: opens pre-rendered page images from `<CACHE_DIR>` strictly read-only (`L` or `RGB`), reusing existing text/ocr/blank/provenance fields without mutating cache files.
   - `queue` mode: reads `<OCR_QUEUE_JSONL>`, downloads temp PDFs (deleted in `finally`), keeps clean text-layer pages, and renders target pages via `PyMuPDF` grayscale (`fitz.csGRAY`, `alpha=False`) scaled to `1500 px` on the long side (`scale = 1500 / max(width, height, 1.0)`), calling `fitz.TOOLS.store_shrink(100)` every 20 pages.
-  - Runs `PSM.AUTO` (`psm=3`) first; if `MeanTextConf() < 40`, retries with `PSM.AUTO_OSD` (`psm=1`) and adopts the retry only if `conf_fb > conf` and text is non-empty (or the first pass was empty).
+  - Runs `PSM.AUTO` (`psm=3`) first; retry with `PSM.AUTO_OSD` (`psm=1`) when `MeanTextConf() < 55–60` (preferred over `< 40`, which can miss borderline rotated scans whose initial confidence lands near `40`), adopting the retry only if `conf_fb > conf` and text is non-empty (or the first pass was empty).
+  - **CPU Latency Trade-off (`tessdata_fast` vs. `tessdata_best`)**: `tessdata_best` is substantially slower on CPU than `tessdata_fast` and does **not** substitute for `PSM.AUTO_OSD` rotation handling; keep `tessdata_fast` as the bulk baseline and escalate hard pages to Tier 3.2 ONNX OCR rather than switching bulk runs to `tessdata_best`.
 - **Dynamic Provenance Fields**:
   - Record runtime-queried `tesseract_version`, `tesserocr_version`, `tessdata_sha256` (16-hex SHA-256 prefix per `.traineddata` file: `jpn`, `eng`, `osd`), per-page `ocr_engine` (`tesseract-<ver>-tesserocr-<ver>-jpn+eng-psm<N>`), `confidence` / `ocr_confidence`, `layout` (`size` + `RIL.TEXTLINE` boxes), and `psm_per_page`.
 - **CLI Flags & Resumable Output Separation**:
   - Standard worker flags: `--mode {cache,queue}`, `--limit <N>`, `--max-pages-per-doc <N>`, `--workers {1,2,3}`, `--priority full_ocr,missing_pages`.
   - Separate resumable state files per mode/wave (e.g., via `--out-prefix <PREFIX>` emitting `<PREFIX>_staged.jsonl`, `<PREFIX>_done.log`, `<PREFIX>_errors.jsonl`, `<PREFIX>_progress.json`) so a later uncapped multi-page OCR wave does not skip partially-OCRed documents recorded in an earlier `--max-pages-per-doc` wave's `done.log`.
+
+### Tier 3.2: ONNX CPU OCR Fallback (`RapidOCR` / `NDLOCR-Lite`)
+- **Scope & Isolation**: Use as a CPU-only rescue tier for low-confidence (`ocr_score < 40`), rotated, or vertical CJK/Japanese pages without requiring a GPU or VLM. Install ONNX Runtime and OCR packages in an isolated wheel-only virtualenv (built from OS-standard `python3` with headless imaging dependencies), keeping OS-standard Python clean.
+- **Engine Selection & Trade-offs**:
+  - **`RapidOCR` (`PP-OCRv6` multilingual/Japanese)**: Preferred general-purpose rescue engine for rotated and mixed-layout CJK+Latin scans (fast init, modest RAM, handles 90°-rotated pages without separate OSD). Be aware that multilingual CJK models may occasionally emit Simplified Chinese glyph variants for Japanese kanji and output text blocks out of visual reading order on rotated scans.
+  - **`NDLOCR-Lite`**: Optional specialist for **non-rotated** vertical Japanese print (cleaner Japanese kanji variants and reading order), at higher memory cost; avoid using it on strongly rotated pages where it can hallucinate spurious text/digits.
+- **Thread, Scaling & History Guardrails**:
+  - Unset `OMP_THREAD_LIMIT`, `OMP_NUM_THREADS`, and `OPENBLAS_NUM_THREADS` before importing `onnxruntime` so Tesseract's single-thread guard does not bottleneck ONNX CPU inference.
+  - Scale `0..1` line-mean confidence scores to `0..100` (`ocr_confidence`) so downstream `evidence-1.4` confidence thresholds remain aligned.
+  - Reconcile any empty-string `ocr`/`text` placeholders carried over from prior runs into `blank_pages` before running `page_map` / page-coverage validation.
+  - Keep `method` compatible with `catalog.py` (`pdf-ocr`, `pdf-mixed`, `image-ocr`) while stamping per-page and `extra.ocr_engine` provenance (plus runtime package versions) so prior `tesserocr` records remain preserved in `content_records` history. Only stage updates when non-empty text is recovered and confidence or character yield improves.
 
 ### Tier 3.5: Selective Local VLM OCR Fallback & CPU/ARM64 Pitfalls
 - **Scope & Routing**: Keep `tesserocr` as the primary bulk OCR engine on CPU-only hosts. Restrict local VLM OCR (`llama-server` + compact multimodal GGUF) strictly to small, high-value low-confidence fallback sets (e.g., `ocr_score < 40`, handwriting, or complex tables — tens of pages), or offload larger batches to a GPU peer. Record host-specific throughput/RAM benchmarks and GPU peer endpoints in shared memory (e.g., Mnemosyne) rather than in this host-independent skill.
@@ -202,6 +214,8 @@ umask 077
 python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> copy --out <BACKUP_DIR>/pre_<RUN_ID>.sqlite3
 
 # 1. Dry-run content ingest & classification (rolls back automatically without --apply)
+# Note: When evidence-1.4 is the active rule set, invoke evidence_v14.assess(...) directly
+# instead of catalog.py classify if the CLI defaults to an older rule version.
 python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> content --run <RUN_ID> --input <STAGED_JSONL>
 python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> classify --run <RUN_ID>
 
@@ -238,10 +252,12 @@ Additionally, run a read-only `local_fields._validate()` sweep over all non-null
 ### Proven Behavior
 - Tier-1 Drive MCP `get_file_metadata(MAX_ALLOWED)` single-RPC extraction paired with Quality Gate v2 (`cmap_garbage_ratio >= 0.05` excluding Greek `U+0370..03FF`, `latin1_mojibake_ratio >= 0.04`, `fffd_ratio >= 0.01`, English ASCII pass on `jp_ratio < 0.05`, truncation flagging at `>= 70,000` chars).
 - Tier-2 local `PyMuPDF` text recovery (streaming GET `alt=media`, temp PDF removal in `finally`, blank vs. image-bearing page detection, `missing_pages`/`full_ocr` queue generation).
-- Tier-3 local non-destructive `tesserocr` (`cache` and `queue` modes, `1500 px` grayscale render, `psm=3` → `psm=1` retry on `conf < 40`, dynamic Tesseract/tesserocr version + tessdata SHA-256 provenance, `OMP_THREAD_LIMIT=1`).
+- Tier-3 local non-destructive `tesserocr` (`cache` and `queue` modes, `1500 px` grayscale render, `oem=OEM.LSTM_ONLY`, `psm=3` → `psm=1` retry, recommended threshold `< 55–60`, dynamic Tesseract/tesserocr version + tessdata SHA-256 provenance, `OMP_THREAD_LIMIT=1`).
+- Tier-3.2 ONNX CPU OCR cache-rescue pilot using `RapidOCR` (`PP-OCRv6` multilingual/Japanese) in an isolated wheel-only venv (unsetting `OMP_*`, scaling `0..1` scores to `0..100`, preserving prior `tesserocr` history in `content_records`, and reconciling empty placeholders into `blank_pages`).
 - End-to-end Schema v4 `catalog.py` dry-run → `--apply` → `body_index.py` → `finish --deep` → `status` → fixed-seed `sample` workflow and non-destructive `classification_log` rule versioning.
 
 ### Known Limitations & Unverified Extensions
+- **Tier-3.2 Scale & CJK Variant Normalization**: Formal CER/WER evaluation against human-transcribed ground truth, full-corpus rescue across uncached images and PDFs, and optional Japanese kanji variant normalization for search indexing remain unverified.
 - **Local VLM OCR Fallback**: Selective CPU/ARM64 local VLM OCR runtime constraints and pitfalls are documented in Tier 3.5, but production batch accuracy, hallucination rates on degraded scans, and automated Tier 3 → Tier 3.5 escalation remain unverified (keep host-specific benchmark numbers in shared memory, not in the skill).
 - **Uncapped Multi-Page OCR Waves**: Running OCR beyond initial `--max-pages-per-doc` preview caps on long scanned PDFs requires separate `--out-prefix` resumable state and explicit CPU/time budgeting.
 - **Bulk Legacy Image-Cache OCR & Large-Scale Image Triage**: Full-scale OCR across tens of thousands of legacy cached images and Stage 0/1/1.5 image triage remains only partially piloted; Drive MCP image snippets frequently return English AI captions rather than verbatim OCR.
