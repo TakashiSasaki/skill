@@ -55,6 +55,12 @@ python scripts/catalog.py --db WORK.sqlite3 content --run RUN01 --input readings
 python scripts/catalog.py --db WORK.sqlite3 content --run RUN01 --input readings.jsonl --apply
 python scripts/catalog.py --db WORK.sqlite3 classify --run RUN01
 python scripts/catalog.py --db WORK.sqlite3 classify --run RUN01 --apply
+python scripts/sync_vocabulary.py --db WORK.sqlite3 --preview
+python scripts/sync_vocabulary.py --db WORK.sqlite3 --apply
+python scripts/unit_tagging.py --db WORK.sqlite3 --preview
+python scripts/unit_tagging.py --db WORK.sqlite3 --apply
+python scripts/evidence_v15.py --db WORK.sqlite3 --run EV15 --preview
+python scripts/evidence_v15.py --db WORK.sqlite3 --run EV15 --apply
 python scripts/catalog.py --db WORK.sqlite3 sample --run RUN01 --batch audit01 --size 100
 python scripts/body_index.py --db WORK.sqlite3
 python scripts/catalog.py --db WORK.sqlite3 verify --deep

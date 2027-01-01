@@ -1,6 +1,6 @@
 # Google Drive 台帳 SQLite スキーマ・設計根拠リファレンス
 
-> **適用バージョンと位置づけ**: 本ドキュメントは `maintain-drive-catalog/assets/VERSIONS.json` に定義された **Schema v4**（`schema_version: 4`）および **3つの追記拡張テーブル**（`inventory_hashes`, `inventory_descriptions`, `derived_keywords`）、さらに **全文検索インデックス v2**（`text_index_schema_version: 2`）・統制語彙 `vocabulary_version: 1.0.0`・現行分類ルール `active_rule_set: evidence-1.4` 時点の**構造仕様**を記述します。今後のバージョンアップでテーブル・ビュー・インデックス構成が変更・追加される可能性があります。
+> **適用バージョンと位置づけ**: 本ドキュメントは `maintain-drive-catalog/assets/VERSIONS.json` に定義された **Schema v4**（`schema_version: 4`）および **3つの追記拡張テーブル**（`inventory_hashes`, `inventory_descriptions`, `derived_keywords`）、さらに **全文検索インデックス v2**（`text_index_schema_version: 2`）・統制語彙 `vocabulary_version: 1.1.0`（`kinds`: 168、`rollup_map`、`axis_tiers`）・現行分類ルール `active_rule_set: evidence-1.5` 時点の**構造仕様**を記述します。今後のバージョンアップでテーブル・ビュー・インデックス構成が変更・追加される可能性があります。
 >
 > **非公開原則**: 本リファレンスは純粋に構造仕様と設計根拠のみを扱い、実運用データベースのレコード件数・Drive ID・ファイル名・パス・本文・アカウント固有情報は一切含みません。
 
@@ -344,3 +344,8 @@ SQLite 拡張機能（FTS5 トークナイザ等）に一切依存せず、日�
 ### 6.8 `audit_protocol` / `audit_population` / `review_samples` による決定論的ブラインド監査と閉じた実行の不変性
 - **課題**: 分類ルールの精度評価を恣意的なサンプリングや候補ラベル閲覧済みの状態で行うと確証バイアスが混入し、また完了済み実行バッチの後から監査結果を書き換えられると品質証跡の信頼性が失われる。
 - **解決**: `catalog.py sample` は適格母集団全件を `audit_population` に凍結し、`sha256(seed + "\n" + drive_file_id)` の辞書順上位 N 件を `review_samples` に抽選する（`verify --deep` でハッシュと順序を全件再検証）。`blind` は分類候補とファイル名を伏せた最小パケットのみを出力し、`review --apply` は既存判定の上書きを拒否して一致度を集計する。そして `finish --deep` が全整合性検査を通過した `ingestion_runs` を `'closed'` へロックするため、監査は必ず `finish` 前に完結し、確定後の改変は構造的に防止される。
+
+### 6.9 統制語彙 `1.1.0`（`rollup_map`・`axis_tiers`）・`unit_tagging.py`・`evidence-1.5`
+- **`vocabulary.json` `1.1.0`（append-only）**: 既存 162 種別を削除・変更せず 6 種別（`plan06`, `notice09`, `transaction12`, `note05`, `note06`, `dataset06`）と別名 27 件を追記し、検索・集計用の中分類集約 `rollup_map`（47 組 → 33 中分類）と全 27 軸の 3 層運用区分 `axis_tiers`（第1層: 自動基幹 12 軸、第2層: 半自動・キーワード補完 6 軸、第3層: 手動専用・格下げ 9 軸）を追加。既存 DB へは `scripts/sync_vocabulary.py` で冪等同期する。
+- **`scripts/unit_tagging.py`**: `subtree_triage` のバンドル判定から `unit` を決定論付与する。`local_fields._SPECIAL` 契約に従い、正規値は `files.find_unit`・`tags(axis='unit')`・`new_baselines.data['unit']`・`current.search_text` に格納し、`active_tags` には書き込まない。
+- **`scripts/evidence_v15.py`（`evidence-1.5`）**: `generated03 -> filepart05 / program02`（XML）の非破壊補足、`clip01`/`clip03` 優先順位整理、`transaction02` の `JDATE` 許容と複合帳票の `要照合` 維持、`plan06` 先行判定による `material02` ガード、および汎用フォールバック種別が既存 `prior_kind` に譲る設計を導入。
