@@ -1,0 +1,204 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/genomics",
+  "items": [
+    {
+      "id": "genomics:alphagenome-atlas-website-links",
+      "name": "alphagenome-atlas-website-links",
+      "purpose_ja": "AlphaGenome Atlasウェブサイトの変異・遺伝子座ディープリンクと予測比較表を生成する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/alphagenome_atlas_website_links/SKILL.md",
+      "directory": "skills/alphagenome_atlas_website_links",
+      "files": 2
+    },
+    {
+      "id": "genomics:alphagenome-model",
+      "name": "alphagenome-model",
+      "purpose_ja": "AlphaGenome Python SDKでDNA配列予測、変異スコア、ISM、トラック描画を実行する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/alphagenome_model/SKILL.md",
+      "directory": "skills/alphagenome_model",
+      "files": 5
+    },
+    {
+      "id": "genomics:alphagenome-variant-impact-score",
+      "name": "alphagenome-variant-impact-score",
+      "purpose_ja": "AlphaGenome Atlas APIで変異影響スコア（AVI）の注釈・スキャン・GENCODE座標抽出を行う",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/alphagenome_variant_impact_score/SKILL.md",
+      "directory": "skills/alphagenome_variant_impact_score",
+      "files": 2
+    },
+    {
+      "id": "genomics:clinvar-database",
+      "name": "clinvar-database",
+      "purpose_ja": "ClinVarからヒト遺伝子変異の臨床的意義・病原性分類・根拠を取得する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/clinvar_database/SKILL.md",
+      "directory": "skills/clinvar_database",
+      "files": 3
+    },
+    {
+      "id": "genomics:credentials",
+      "name": "credentials",
+      "purpose_ja": "APIキーや認証情報の安全な確認と、不足時の安全な登録案内を行う",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/credentials/SKILL.md",
+      "directory": "skills/credentials",
+      "files": 1
+    },
+    {
+      "id": "genomics:dbsnp-database",
+      "name": "dbsnp-database",
+      "purpose_ja": "NCBI dbSNPでrsID・VCF座標・HGVS表記の相互変換と変異アノテーションを行う",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/dbsnp_database/SKILL.md",
+      "directory": "skills/dbsnp_database",
+      "files": 4
+    },
+    {
+      "id": "genomics:embl-ebi-ols",
+      "name": "embl-ebi-ols",
+      "purpose_ja": "EMBL-EBI OLSで250以上の生命科学オントロジーの用語・定義・階層を検索する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/embl_ebi_ols/SKILL.md",
+      "directory": "skills/embl_ebi_ols",
+      "files": 11
+    },
+    {
+      "id": "genomics:encode-ccres-database",
+      "name": "encode-ccres-database",
+      "purpose_ja": "ENCODE cCREsレジストリとENCODE Portal APIでシス制御領域や実験データを照会する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/encode_ccres_database/SKILL.md",
+      "directory": "skills/encode_ccres_database",
+      "files": 6
+    },
+    {
+      "id": "genomics:ensembl-database",
+      "name": "ensembl-database",
+      "purpose_ja": "Ensemblで遺伝子・転写産物・タンパク質ID変換、配列取得、VEP変異影響予測を行う",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/ensembl_database/SKILL.md",
+      "directory": "skills/ensembl_database",
+      "files": 4
+    },
+    {
+      "id": "genomics:gnomad-database",
+      "name": "gnomad-database",
+      "purpose_ja": "gnomADで変異のアレル頻度や遺伝子制約指標（pLI・LOEUF）を照会する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/gnomad_database/SKILL.md",
+      "directory": "skills/gnomad_database",
+      "files": 5
+    },
+    {
+      "id": "genomics:gtex-database",
+      "name": "gtex-database",
+      "purpose_ja": "GTExプロジェクトの54組織にわたるRNA発現量とeQTL情報を取得する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/gtex_database/SKILL.md",
+      "directory": "skills/gtex_database",
+      "files": 3
+    },
+    {
+      "id": "genomics:jaspar-database",
+      "name": "jaspar-database",
+      "purpose_ja": "JASPARデータベースから転写因子結合プロファイル（PFM/PWM）とメタデータを取得する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/jaspar_database/SKILL.md",
+      "directory": "skills/jaspar_database",
+      "files": 3
+    },
+    {
+      "id": "genomics:opentargets-database",
+      "name": "opentargets-database",
+      "purpose_ja": "Open Targets Platformで創薬標的と疾患の関連・安全性・既知薬情報を照会する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/opentargets_database/SKILL.md",
+      "directory": "skills/opentargets_database",
+      "files": 4
+    },
+    {
+      "id": "genomics:quickgo-database",
+      "name": "quickgo-database",
+      "purpose_ja": "QuickGOとECO APIで遺伝子とGene Ontology用語・階層・根拠コードを照会する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/quickgo_database/SKILL.md",
+      "directory": "skills/quickgo_database",
+      "files": 7
+    },
+    {
+      "id": "genomics:ucsc-conservation-and-tfbs",
+      "name": "ucsc-conservation-and-tfbs",
+      "purpose_ja": "UCSC Genome Browserから進化的保存スコアと転写因子結合部位を取得する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/ucsc_conservation_and_tfbs/SKILL.md",
+      "directory": "skills/ucsc_conservation_and_tfbs",
+      "files": 5
+    },
+    {
+      "id": "genomics:unibind-database",
+      "name": "unibind-database",
+      "purpose_ja": "UniBindデータベースから実験検証済みの転写因子結合部位データセットを取得する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/unibind_database/SKILL.md",
+      "directory": "skills/unibind_database",
+      "files": 3
+    },
+    {
+      "id": "genomics:uv",
+      "name": "uv",
+      "purpose_ja": "uv Pythonパッケージマネージャの導入状態を確認し、未導入時にインストールする",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/uv/SKILL.md",
+      "directory": "skills/uv",
+      "files": 1
+    },
+    {
+      "id": "genomics:workflow-skill-creator",
+      "name": "workflow-skill-creator",
+      "purpose_ja": "完了したワークフローや対話手順を再利用可能なエージェントスキルへ蒸留・パッケージ化する",
+      "branch": "agy/plugins/genomics",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/workflow_skill_creator/SKILL.md",
+      "directory": "skills/workflow_skill_creator",
+      "files": 2
+    }
+  ]
+}
