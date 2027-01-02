@@ -1,0 +1,17 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/gsheets",
+  "items": [
+    {
+      "id": "gsheets:gsheets",
+      "name": "gsheets",
+      "purpose_ja": "Googleスプレッドシートの読み書き、書式設定、集計、グラフ・ピボットテーブル作成を行う",
+      "branch": "agy/plugins/gsheets",
+      "plugin_version": "0.0.10",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gsheets",
+      "files": 3
+    }
+  ]
+}
