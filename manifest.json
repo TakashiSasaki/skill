@@ -1,0 +1,17 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/gdrive",
+  "items": [
+    {
+      "id": "gdrive:gdrive",
+      "name": "gdrive",
+      "purpose_ja": "Googleドライブのファイル・フォルダの検索、閲覧、送受信、整理、権限管理を行う",
+      "branch": "agy/plugins/gdrive",
+      "plugin_version": "0.0.13",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gdrive",
+      "files": 3
+    }
+  ]
+}
