@@ -1,0 +1,17 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/github",
+  "items": [
+    {
+      "id": "github:github",
+      "name": "github",
+      "purpose_ja": "公式gh CLIでGitHubのPR・Issue・Actions・リリース・リポジトリ・API操作を行う",
+      "branch": "agy/plugins/github",
+      "plugin_version": "0.0.18",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/github",
+      "files": 3
+    }
+  ]
+}
