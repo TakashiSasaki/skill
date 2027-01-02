@@ -1,0 +1,94 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/cad",
+  "items": [
+    {
+      "id": "cad:cad-ecad",
+      "name": "cad-ecad",
+      "purpose_ja": "商用デスクトップPCBレイアウト、回路図、ECAD-MCAD協調設計、DRC/DFM・製造出力を扱う",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/cad-ecad",
+      "files": 3
+    },
+    {
+      "id": "cad:cad-mcad",
+      "name": "cad-mcad",
+      "purpose_ja": "商用デスクトップ・クラウド3D CADでパラメトリック部品・アセンブリ・図面・CAM/FEAを扱う",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/cad-mcad",
+      "files": 7
+    },
+    {
+      "id": "cad:cad-simulation",
+      "name": "cad-simulation",
+      "purpose_ja": "企業向けCAE（FEA・CFD・熱・電磁界・Sパラメータ・データセンターBIM）解析を行う",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/cad-simulation",
+      "files": 128
+    },
+    {
+      "id": "cad:gemcad-cots",
+      "name": "gemcad-cots",
+      "purpose_ja": "市販部品の3Dモデル、KiCadフットプリント、規格ねじやデータシートを調達・検索する",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gemcad-cots",
+      "files": 1
+    },
+    {
+      "id": "cad:gemcad-integrations",
+      "name": "gemcad-integrations",
+      "purpose_ja": "外部CAD・PLM・BOM・部品商社APIコネクタの設定とローカルキーチェーン管理を行う",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gemcad-integrations",
+      "files": 1
+    },
+    {
+      "id": "cad:gemcad-opensource",
+      "name": "gemcad-opensource",
+      "purpose_ja": "Build123d・FreeCAD・KiCad・CalculiX・Ngspice・MuJoCo・Blender等のオープンソースCAD/解析を行う",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gemcad-opensource",
+      "files": 2
+    },
+    {
+      "id": "cad:gemcad-plm",
+      "name": "gemcad-plm",
+      "purpose_ja": "企業PLMから読み取り専用で部品検索・BOM・使用先・ECO・STEP/PDF取得を行う",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gemcad-plm",
+      "files": 1
+    },
+    {
+      "id": "cad:gemcad-spice-power",
+      "name": "gemcad-spice-power",
+      "purpose_ja": "Ngspiceシミュレーション、電源段サイジング、回路図SPICE変換、KiCad電気レビューを行う",
+      "branch": "agy/plugins/cad",
+      "plugin_version": "0.6.19",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gemcad-spice-power",
+      "files": 1
+    }
+  ]
+}
