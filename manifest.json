@@ -1,0 +1,149 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/robotics-planning-and-control",
+  "items": [
+    {
+      "id": "robotics-planning-and-control:charuco-calibration",
+      "name": "charuco-calibration",
+      "purpose_ja": "印刷したChArUcoボードからロボット作業セルのカメラ内外パラメータ・遅延・関節オフセットを較正する",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/charuco-calibration",
+      "files": 7
+    },
+    {
+      "id": "robotics-planning-and-control:fr3-duo-control",
+      "name": "fr3-duo-control",
+      "purpose_ja": "Franka Research 3 (FR3 Duo) 双腕ロボットの立ち上げ・較正・ホーム復帰・制御を行う",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/fr3-duo-control",
+      "files": 22
+    },
+    {
+      "id": "robotics-planning-and-control:i2rt-yam-bringup",
+      "name": "i2rt-yam-bringup",
+      "purpose_ja": "I2RT YAMロボットアームのSDK導入・CANバス立ち上げ・疎通動作テストを行う",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/i2rt-yam-bringup",
+      "files": 5
+    },
+    {
+      "id": "robotics-planning-and-control:i2rt-yam-ik",
+      "name": "i2rt-yam-ik",
+      "purpose_ja": "MinkとDAQPを用いてI2RT YAM 6自由度アームの逆運動学を解く",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/i2rt-yam-ik",
+      "files": 2
+    },
+    {
+      "id": "robotics-planning-and-control:iteration",
+      "name": "iteration",
+      "purpose_ja": "実機・MuJoCoロボット操作タスクを段階分割し、動画検証付きで反復デバッグする",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/iteration",
+      "files": 1
+    },
+    {
+      "id": "robotics-planning-and-control:motion-planning",
+      "name": "motion-planning",
+      "purpose_ja": "障害物や容器付近での衝突回避6自由度軌道計画とクリアランス診断を行う",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/motion-planning",
+      "files": 2
+    },
+    {
+      "id": "robotics-planning-and-control:pick-and-place",
+      "name": "pick-and-place",
+      "purpose_ja": "シミュレーションおよび実機ロボットでの把持・移動・回転・配置タスクを実装・調整する",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/pick-and-place",
+      "files": 3
+    },
+    {
+      "id": "robotics-planning-and-control:rgb-object-localization",
+      "name": "rgb-object-localization",
+      "purpose_ja": "RGBカメラのみから操作対象物体の3次元位置と主軸姿勢を推定する",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/rgb-object-localization",
+      "files": 2
+    },
+    {
+      "id": "robotics-planning-and-control:robot-repl",
+      "name": "robot-repl",
+      "purpose_ja": "ライブカメラ確認と安全な退避終了を備えた常駐Python REPLでロボットを対話制御する",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/robot-repl",
+      "files": 2
+    },
+    {
+      "id": "robotics-planning-and-control:so101-bringup",
+      "name": "so101-bringup",
+      "purpose_ja": "物理SO-101 6自由度ロボットアームの環境確認・関節較正・カメラ検出・動作テストを行う",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/so101-bringup",
+      "files": 4
+    },
+    {
+      "id": "robotics-planning-and-control:visual-servoing",
+      "name": "visual-servoing",
+      "purpose_ja": "ハンドアイカメラを用いたIBVSビジュアルサーボで把持位置姿勢を高精度に合わせる",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/visual-servoing",
+      "files": 2
+    },
+    {
+      "id": "robotics-planning-and-control:workspace-calibration",
+      "name": "workspace-calibration",
+      "purpose_ja": "作業面の高さ探索・ハンドアイ検証・固定カメラPnPなどのロボット作業空間較正を管理する",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/workspace-calibration",
+      "files": 2
+    },
+    {
+      "id": "robotics-planning-and-control:xlerobot-bringup",
+      "name": "xlerobot-bringup",
+      "purpose_ja": "双腕XLeRobot（SO-101×2・頭部・移動台車）の検出・較正・安全テストを行う",
+      "branch": "agy/plugins/robotics-planning-and-control",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/xlerobot-bringup",
+      "files": 4
+    }
+  ]
+}
