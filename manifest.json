@@ -1,0 +1,17 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/science-overview",
+  "items": [
+    {
+      "id": "science-overview:science-overview",
+      "name": "science-overview",
+      "purpose_ja": "Antigravity for Scienceの主要機能と科学プラグイン群の概要を案内する",
+      "branch": "agy/plugins/science-overview",
+      "plugin_version": "1.0.2",
+      "storage": "files",
+      "location": "skills/science_overview/SKILL.md",
+      "directory": "skills/science_overview",
+      "files": 2
+    }
+  ]
+}
