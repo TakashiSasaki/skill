@@ -1,0 +1,215 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/scientific-literature",
+  "items": [
+    {
+      "id": "scientific-literature:citation-check-viewer",
+      "name": "citation-check-viewer",
+      "purpose_ja": "引用監査・ファクトチェック結果とPDF証拠ハイライトを対話ビューアで表示する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/citation_check_viewer/SKILL.md",
+      "directory": "skills/citation_check_viewer",
+      "files": 1
+    },
+    {
+      "id": "scientific-literature:citation-checker",
+      "name": "citation-checker",
+      "purpose_ja": "学術文献の参考文献リスト監査と引用主張の原論文照合ファクトチェックを行う",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/citation_checker/SKILL.md",
+      "directory": "skills/citation_checker",
+      "files": 16
+    },
+    {
+      "id": "scientific-literature:clinical-trials-database",
+      "name": "clinical-trials-database",
+      "purpose_ja": "ClinicalTrials.gov APIv2で臨床試験の検索・詳細取得・適格基準確認を行う",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/clinical_trials_database/SKILL.md",
+      "directory": "skills/clinical_trials_database",
+      "files": 5
+    },
+    {
+      "id": "scientific-literature:credentials",
+      "name": "credentials",
+      "purpose_ja": "APIキーや認証情報の安全な確認と、不足時の安全な登録案内を行う",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/credentials/SKILL.md",
+      "directory": "skills/credentials",
+      "files": 1
+    },
+    {
+      "id": "scientific-literature:curated-dataset-viewer",
+      "name": "curated-dataset-viewer",
+      "purpose_ja": "論文から抽出したキュレーションデータセットを証拠引用付きテーブルで表示・出力する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/curated_dataset_viewer/SKILL.md",
+      "directory": "skills/curated_dataset_viewer",
+      "files": 2
+    },
+    {
+      "id": "scientific-literature:dataset-curator",
+      "name": "dataset-curator",
+      "purpose_ja": "学術論文群から測定値や注釈を厳格なJSONスキーマへ構造化抽出する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/dataset_curator/SKILL.md",
+      "directory": "skills/dataset_curator",
+      "files": 7
+    },
+    {
+      "id": "scientific-literature:literature-search-arxiv",
+      "name": "literature-search-arxiv",
+      "purpose_ja": "arXivの論文・プレプリント検索、メタデータ抽出、PDF/HTML取得を行う",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/literature_search_arxiv/SKILL.md",
+      "directory": "skills/literature_search_arxiv",
+      "files": 6
+    },
+    {
+      "id": "scientific-literature:literature-search-biorxiv",
+      "name": "literature-search-biorxiv",
+      "purpose_ja": "bioRxiv・medRxivの生命科学・医学プレプリントをDOIや期間・カテゴリで検索する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/literature_search_biorxiv/SKILL.md",
+      "directory": "skills/literature_search_biorxiv",
+      "files": 4
+    },
+    {
+      "id": "scientific-literature:literature-search-europepmc",
+      "name": "literature-search-europepmc",
+      "purpose_ja": "Europe PMCで学術文献を検索し、オープンアクセス全文XML/PDFや引用情報を取得する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/literature_search_europepmc/SKILL.md",
+      "directory": "skills/literature_search_europepmc",
+      "files": 3
+    },
+    {
+      "id": "scientific-literature:literature-search-openalex",
+      "name": "literature-search-openalex",
+      "purpose_ja": "OpenAlexで論文・著者・機関・引用数・DOI解決やオープンアクセスPDF取得を行う",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/literature_search_openalex/SKILL.md",
+      "directory": "skills/literature_search_openalex",
+      "files": 12
+    },
+    {
+      "id": "scientific-literature:map-ncbi-taxonomy",
+      "name": "map-ncbi-taxonomy",
+      "purpose_ja": "自由記述の生物種名をNCBI Taxonomy IDと正式学名へ対応付ける",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/map_ncbi_taxonomy/SKILL.md",
+      "directory": "skills/map_ncbi_taxonomy",
+      "files": 3
+    },
+    {
+      "id": "scientific-literature:map-uberon",
+      "name": "map-uberon",
+      "purpose_ja": "自由記述の解剖学的部位や細胞種をUberon等の標準オントロジー用語へ対応付ける",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/map_uberon/SKILL.md",
+      "directory": "skills/map_uberon",
+      "files": 3
+    },
+    {
+      "id": "scientific-literature:openfda-database",
+      "name": "openfda-database",
+      "purpose_ja": "openFDA APIの全28エンドポイントで医薬品・医療機器・食品等の安全性・規制データを照会する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/openfda_database/SKILL.md",
+      "directory": "skills/openfda_database",
+      "files": 5
+    },
+    {
+      "id": "scientific-literature:paper-finder",
+      "name": "paper-finder",
+      "purpose_ja": "学術論文のPDF・XML・TeX・図表・補足資料をダウンロード取得する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/paper_finder/SKILL.md",
+      "directory": "skills/paper_finder",
+      "files": 8
+    },
+    {
+      "id": "scientific-literature:paper-processing",
+      "name": "paper-processing",
+      "purpose_ja": "取得済み論文PDFや補足資料を構造化テキスト・高解像度図・表スキーマ・座標へ分解する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/paper_processing/SKILL.md",
+      "directory": "skills/paper_processing",
+      "files": 3
+    },
+    {
+      "id": "scientific-literature:predictingthepast",
+      "name": "predictingthepast",
+      "purpose_ja": "Aeneas/Ithacaを用いて古代ラテン語・ギリシャ語碑文の復元・帰属・年代推定を行う",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/predictingthepast/SKILL.md",
+      "directory": "skills/predictingthepast",
+      "files": 10
+    },
+    {
+      "id": "scientific-literature:pubmed-database",
+      "name": "pubmed-database",
+      "purpose_ja": "PubMed・PMC BioC APIで医学文献・臨床試験を検索し抄録や全文・関連DB情報を取得する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/pubmed_database/SKILL.md",
+      "directory": "skills/pubmed_database",
+      "files": 5
+    },
+    {
+      "id": "scientific-literature:uv",
+      "name": "uv",
+      "purpose_ja": "uv Pythonパッケージマネージャの導入状態を確認し、未導入時にインストールする",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/uv/SKILL.md",
+      "directory": "skills/uv",
+      "files": 1
+    },
+    {
+      "id": "scientific-literature:workflow-skill-creator",
+      "name": "workflow-skill-creator",
+      "purpose_ja": "完了したワークフローや対話手順を再利用可能なエージェントスキルへ蒸留・パッケージ化する",
+      "branch": "agy/plugins/scientific-literature",
+      "plugin_version": "1.1.0",
+      "storage": "files",
+      "location": "skills/workflow_skill_creator/SKILL.md",
+      "directory": "skills/workflow_skill_creator",
+      "files": 2
+    }
+  ]
+}
