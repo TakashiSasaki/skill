@@ -1,0 +1,17 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/gdocs",
+  "items": [
+    {
+      "id": "gdocs:gdocs",
+      "name": "gdocs",
+      "purpose_ja": "Googleドキュメントの閲覧・作成・編集・書式設定・コメント・Markdown連携・エクスポートを行う",
+      "branch": "agy/plugins/gdocs",
+      "plugin_version": "0.0.11",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/gdocs",
+      "files": 12
+    }
+  ]
+}
