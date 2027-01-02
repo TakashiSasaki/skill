@@ -1,6 +1,6 @@
 ---
 name: google-drive-catalog-ops
-description: Operational runbook for building, enriching, and auditing private read-only Google Drive SQLite catalogs via a 3-tier extraction waterfall (Drive MCP, PyMuPDF, tesserocr), deterministic classification (evidence-1.4), and low-LLM-cost detached batch execution. Works alongside maintain-drive-catalog.
+description: Operational runbook for building, periodically updating, enriching, and auditing private read-only Google Drive SQLite catalogs via a 3-tier extraction waterfall (Drive API/MCP, PyMuPDF, tesserocr, RapidOCR), deterministic classification (evidence-1.5 + vocabulary 1.1.0 + unit_tagging), and low-LLM-cost detached batch execution. Works alongside maintain-drive-catalog.
 ---
 
 # Google Drive Catalog Operations (`google-drive-catalog-ops`)
@@ -14,14 +14,16 @@ Host-independent operational runbook for scaling private, read-only Google Drive
 Use this skill when:
 - Collaborating across multiple agents on **one single canonical** private read-only Google Drive SQLite catalog (`<DB_PATH>`).
 - Incrementally enriching, auditing, or classifying that shared catalog (never creating duplicate per-agent catalogs).
-- Running resumable multi-tier PDF/document text extraction (Google Drive MCP snippets → local `PyMuPDF` → local `tesserocr` OCR).
-- Designing or safely rolling out deterministic classification rule updates (e.g., `evidence-1.4`) while protecting manual edits.
+- Running resumable multi-tier PDF/document text extraction (Google Drive MCP snippets → local `PyMuPDF` → local `tesserocr` OCR → Tier 3.2 ONNX `RapidOCR`).
+- Running repeatable periodic catalog updates (`--inventory-mode incremental` or `full`) against live Google Drive while protecting manual edits and keeping backups bounded.
+- Designing or safely rolling out deterministic classification rule updates (e.g., `evidence-1.5` with `vocabulary 1.1.0` and `unit_tagging.py`) while protecting manual edits.
 - Scheduling long-running (>5 min) extraction or OCR batches without holding an active LLM session in polling loops.
 
 **Relationship to `maintain-drive-catalog`**:
 - `maintain-drive-catalog` defines the canonical SQLite schema, `catalog.py`/`body_index.py` contracts, packet schemas, and privacy invariants.
 - For the complete Schema v4 table/view/index reference and architectural rationale, see `maintain-drive-catalog/references/schema.md`.
-- For parameterized GET-only Drive API v3 metadata backfills (`inventory_hashes`, `inventory_versions`, `inventory_descriptions`), use `google-drive-catalog-ops/scripts/backfill_drive_metadata.py` (`--dry-run` default, `--apply` to commit).
+- For parameterized GET-only Google Drive API v3 metadata backfills (`inventory_hashes`, `inventory_versions`, `inventory_descriptions`), use `google-drive-catalog-ops/scripts/backfill_drive_metadata.py` (`--dry-run` default, `--apply` to commit).
+- For repeatable end-to-end periodic updates (inventory sync → subtree triage → delta extraction → `sync_vocabulary.py` → `unit_tagging.py` → `evidence_v15.py` → `body_index.py` → `finish --deep` → backup rotation), use `google-drive-catalog-ops/scripts/periodic_update_drive_catalog.py` (`--dry-run` default, `--apply` to commit).
 - `google-drive-catalog-ops` provides the single-canonical-catalog handoff protocol, scalable extraction triage waterfall, exact Quality Gate v2 thresholds, non-destructive local OCR runbook, deterministic taxonomy/rule patterns, and detached batch operations built on top of those contracts.
 
 ---
@@ -248,14 +250,71 @@ Additionally, run a read-only `local_fields._validate()` sweep over all non-null
 
 ---
 
-## 6. Proven Behavior vs. Known Limitations / Unverified Extensions
+## 6. Periodic Catalog Update Runbook (`periodic_update_drive_catalog.py`)
+
+Use `google-drive-catalog-ops/scripts/periodic_update_drive_catalog.py` to keep the single canonical catalog synchronized with Google Drive on a repeatable schedule. All Drive access is strictly GET-only (`files`, `files/<id>`, `files/<id>/export`, `changes`, `changes/startPageToken`, plus read-only Drive MCP `read_file_content` fallback if a Workspace export hits size limits).
+
+### 6.1 Recommended Cadence
+- **Daily / routine sync (`--inventory-mode incremental`)**: Reads `<CURSOR_FILE>` (`startPageToken`), queries `GET /drive/v3/changes?includeRemoved=true`, resolves parent ancestry up to `root_id`, recursively lists any newly added reachable folders, marks removed/trashed/out-of-scope items as `not_seen`, and extracts only new or modified (`refresh`/`changed`) items. Automatically falls back to `full` if `<CURSOR_FILE>` is missing or Drive returns HTTP `410 Gone`.
+- **Weekly / monthly reconciliation (`--inventory-mode full`)**: Captures `changes/startPageToken` *before* scanning, enumerates all non-trashed My Drive items with `incompleteSearch` fail-closed verification, checks shared folders against `folders.indexed_children` to catch externally owned items, applies the mass-`not_seen` abort guard (`--max-not-seen-ratio 0.05`), and refreshes `<CURSOR_FILE>` after `finish --deep`.
+
+### 6.2 Standard Workflow (`--dry-run` → `--apply`)
+
+```sh
+# 0. Fail-closed mount & pre-flight checks
+mountpoint -q <DATA_MOUNT>
+systemctl --user list-units 'drive-catalog-*'
+python3 <SKILL_SCRIPTS>/catalog.py --db <DB_PATH> status
+
+# 1. Dry-run preview (rolls back inventory preview; does not download bodies)
+python3 <OPS_SCRIPTS>/periodic_update_drive_catalog.py \
+  --require-mount <DATA_MOUNT> \
+  --db <DB_PATH> \
+  --work-dir <WORK_DIR>/periodic_<YYYYMMDD> \
+  --backup-dir <BACKUP_DIR> \
+  --cursor-file <CURSOR_FILE> \
+  --inventory-mode incremental \
+  --run PERIODIC_SYNC_<YYYYMMDD> \
+  --dry-run
+
+# 2. Apply update (creates pre-update backup, syncs inventory, extracts deltas,
+#    runs sync_vocabulary -> unit_tagging -> evidence_v15 -> body_index -> finish --deep,
+#    saves cursor JSON (0600), and rotates older backups to --keep-backups)
+python3 <OPS_SCRIPTS>/periodic_update_drive_catalog.py \
+  --require-mount <DATA_MOUNT> \
+  --db <DB_PATH> \
+  --work-dir <WORK_DIR>/periodic_<YYYYMMDD> \
+  --backup-dir <BACKUP_DIR> \
+  --cursor-file <CURSOR_FILE> \
+  --onnx-python <ONNX_PYTHON> \
+  --inventory-mode incremental \
+  --keep-backups 2 \
+  --run PERIODIC_SYNC_<YYYYMMDD> \
+  --apply
+```
+
+For large `--inventory-mode full` sweeps or heavy OCR deltas (`> 5` min), launch the `--apply` command detached via `systemd-run --user --unit drive-catalog-periodic-<YYYYMMDD> ...` rather than holding an interactive LLM session in a polling loop.
+
+### 6.3 Key Safety Invariants in Periodic Updates
+- **Exported Workspace Checksum Separation**: Native Google Docs/Sheets/Slides exported as OOXML (`docx`/`xlsx`/`pptx`) store their export digest in `extra.export_sha256` and leave top-level `content_records.sha256` `NULL` so `local_sha256_crosscheck` compares strictly raw binary downloads.
+- **Thread-Safe Office Parsing**: Concurrent workers serialize `office_extract.extract()` calls under a lock because `contextlib.redirect_stdout`/`redirect_stderr` inside `office_extract.py` is not thread-safe.
+- **Mass-`not_seen` Abort Guard**: Full sweeps abort before committing if `not_seen > max(50, listed * max_not_seen_ratio)` (default `0.05`). Never pass `--allow-mass-not-seen` without diagnosing Drive API scope/visibility changes first.
+- **Deterministic `unit` & Rule Alignment**: Runs `sync_vocabulary.py` (`vocabulary 1.1.0`), `unit_tagging.py` (keeping `active_tags(axis='unit') == 0`), `evidence_v15.py` (`evidence-1.5`), and incremental `body_index.py` (confirming `search_index.pending == 0`) instead of `catalog.py classify` (which defaults to legacy `evidence-1.3`).
+- **Bounded Backup Rotation**: Retains the newest `--keep-backups` (default `2`) `WORK.pre-*.sqlite3` backups in `<BACKUP_DIR>` and prunes older ones **only after** `finish --deep` succeeds.
+- **Cursor Persistence & Post-Run Handoff**: Writes `<CURSOR_FILE>` (`0600`) **only after** `finish --deep` succeeds, then updates the shared memory handoff key (e.g., `workflow:drive-catalog:canonical`) with `expected_version` optimistic locking using aggregate counts only.
+- **Failure Recovery**: If a run aborts mid-way after writing staged content or leaving an open `ingestion_runs` row, inspect `status`/counts first — never blindly re-run with a different run ID or delete backups before verifying `finish --deep` or restoring from `<BACKUP_DIR>/WORK.pre-<RUN_ID>.sqlite3`.
+
+---
+
+## 7. Proven Behavior vs. Known Limitations / Unverified Extensions
 
 ### Proven Behavior
 - Tier-1 Drive MCP `get_file_metadata(MAX_ALLOWED)` single-RPC extraction paired with Quality Gate v2 (`cmap_garbage_ratio >= 0.05` excluding Greek `U+0370..03FF`, `latin1_mojibake_ratio >= 0.04`, `fffd_ratio >= 0.01`, English ASCII pass on `jp_ratio < 0.05`, truncation flagging at `>= 70,000` chars).
 - Tier-2 local `PyMuPDF` text recovery (streaming GET `alt=media`, temp PDF removal in `finally`, blank vs. image-bearing page detection, `missing_pages`/`full_ocr` queue generation).
 - Tier-3 local non-destructive `tesserocr` (`cache` and `queue` modes, `1500 px` grayscale render, `oem=OEM.LSTM_ONLY`, `psm=3` → `psm=1` retry, recommended threshold `< 55–60`, dynamic Tesseract/tesserocr version + tessdata SHA-256 provenance, `OMP_THREAD_LIMIT=1`).
 - Tier-3.2 ONNX CPU OCR cache-rescue pilot using `RapidOCR` (`PP-OCRv6` multilingual/Japanese) in an isolated wheel-only venv (unsetting `OMP_*`, scaling `0..1` scores to `0..100`, JIS X 0208-guarded Shinjitai normalization via `cjk_jp_norm.py` with raw output preserved in `source_text`, preserving prior `tesserocr` history in `content_records`, and reconciling empty placeholders into `blank_pages`).
-- End-to-end Schema v4 `catalog.py` dry-run → `--apply` → `body_index.py` → `finish --deep` → `status` → fixed-seed `sample` workflow and non-destructive `classification_log` rule versioning.
+- End-to-end Schema v4 `catalog.py` dry-run → `--apply` → `sync_vocabulary.py` (`vocabulary 1.1.0`) → `unit_tagging.py` → `evidence_v15.py` (`evidence-1.5`) → `body_index.py` → `finish --deep` → `status` → fixed-seed `sample` workflow and non-destructive `classification_log` rule versioning.
+- Repeatable read-only periodic updates via `google-drive-catalog-ops/scripts/periodic_update_drive_catalog.py` (`full` root-reachable BFS with pre-scan `startPageToken`, cursor-based `incremental` `changes.list`, OOXML Workspace export with `extra.export_sha256` separation, mass-`not_seen` abort guard, thread-safe `office_extract` locking, and post-verify backup rotation).
 
 ### Known Limitations & Unverified Extensions
 - **Tier-3.2 Scale & Evaluation**: Formal CER/WER evaluation against human-transcribed ground truth and full-corpus rescue across uncached images and PDFs remain unverified / in progress.

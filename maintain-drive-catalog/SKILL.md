@@ -73,5 +73,6 @@ python scripts/catalog.py --db WORK.sqlite3 finish --run RUN01
 - 複数のエージェントを使える場合は、同じ ID・版が重ならないよう入力一覧を分割する。担当ごとに別の JSONL を非公開で作り、統合担当だけが SQLite に書く。並列化はユーザーと実行系の許可範囲で行い、429 等では全担当の速度を落とす。単独でも同じ順序と形式で処理できる。
 - 本文検索の索引は追加分だけ作る。作業コピーに対して実行し、検証結果の search_index.pending が 0 であることを確認する。既存の索引を作り直す必要はない。
 - データベースが大きい場合も短い JSONL バッチに分け、本文を途中で切らない。最新版と異なる抽出は履歴で保持し、照合後に再判定する。日時、共有状態、復元できなかった過去の本文、画像のみのページ、未取得範囲を明記して引き継ぐ。
+- 定期的な差分更新（`--inventory-mode incremental`、カーソル消失・期限切れ時は自動フォールバック）および定期の全件照合（`--inventory-mode full`）には、隣接スキルの `google-drive-catalog-ops/scripts/periodic_update_drive_catalog.py`（`--dry-run` 既定、`--apply` でバックアップ・棚卸し・差分抽出・`sync_vocabulary.py`・`unit_tagging.py`・`evidence_v15.py`・`body_index.py`・`finish --deep`・バックアップ世代整理まで一貫実行）を利用できる。
 
 動作確認は `python -B -m unittest discover -s tests -v` を使う。実データや認証は不要。
