@@ -30,6 +30,30 @@
 
 端末固有の情報を含むローカル22件と、公開用の配布条件を確認できないプラグイン由来91件は本人用に暗号化しました。各ブランチの README に取り出し方があります。接続先の認証やプラグイン本体のインストールは別に必要な場合があります。
 
+## Antigravity CLI (agy) で使っていたスキル
+
+**[118件を名前と用途で探す](agy.md)**　・　[登録名と保存場所を JSON で読む](agy.json)
+
+2027-01-02 15:46 UTC の環境で確認したローカル32件、システム内蔵21件、プラグイン10組の65件です。ユーザーの操作に基づいて作成したローカルスキルと、Antigravity CLI (`agy`) で最初から利用可能なシステム内蔵スキル、および導入済みプラグインのスキルを由来別の独立ブランチに分けて収録しました。
+
+| 由来 | ブランチ | 件数 | 本文を閲覧可 | 本人用の暗号化ファイル |
+|---|---|---:|---:|---:|
+| ローカル | [agy/custom](https://github.com/TakashiSasaki/skill/tree/agy/custom) | 32 | 11 | 21 |
+| システム内蔵 | [agy/system](https://github.com/TakashiSasaki/skill/tree/agy/system) | 21 | 0 | 21 |
+| CAD・シミュレーション | [agy/plugins/cad](https://github.com/TakashiSasaki/skill/tree/agy/plugins/cad) | 8 | 0 | 8 |
+| Googleドキュメント | [agy/plugins/gdocs](https://github.com/TakashiSasaki/skill/tree/agy/plugins/gdocs) | 1 | 0 | 1 |
+| Googleドライブ | [agy/plugins/gdrive](https://github.com/TakashiSasaki/skill/tree/agy/plugins/gdrive) | 1 | 0 | 1 |
+| ゲノミクス | [agy/plugins/genomics](https://github.com/TakashiSasaki/skill/tree/agy/plugins/genomics) | 18 | 18 | 0 |
+| GitHub | [agy/plugins/github](https://github.com/TakashiSasaki/skill/tree/agy/plugins/github) | 1 | 0 | 1 |
+| Googleスプレッドシート | [agy/plugins/gsheets](https://github.com/TakashiSasaki/skill/tree/agy/plugins/gsheets) | 1 | 0 | 1 |
+| ロボティクス概要 | [agy/plugins/robotics-overview](https://github.com/TakashiSasaki/skill/tree/agy/plugins/robotics-overview) | 2 | 0 | 2 |
+| ロボティクス計画・制御 | [agy/plugins/robotics-planning-and-control](https://github.com/TakashiSasaki/skill/tree/agy/plugins/robotics-planning-and-control) | 13 | 0 | 13 |
+| 科学プラグイン概要 | [agy/plugins/science-overview](https://github.com/TakashiSasaki/skill/tree/agy/plugins/science-overview) | 1 | 1 | 0 |
+| 科学文献 | [agy/plugins/scientific-literature](https://github.com/TakashiSasaki/skill/tree/agy/plugins/scientific-literature) | 19 | 19 | 0 |
+| **合計** | **12ブランチ** | **118** | **49** | **69** |
+
+端末固有の情報を含むローカル21件、システム内蔵21件、および公開再配布条件を確認できないプラグイン由来27件は本人用に暗号化しました。Apache License 2.0 が同梱された3プラグイン（38件）と汎用ローカルスキル11件は本文を閲覧できます。各ブランチの README に取り出し方があります。
+
 ## 以前の環境から回収したスキル
 
 過去の同名ファイルを上書きせずに調べられるよう、旧リポジトリにあったスキルを別に保存しました。非公開だったものは所有者の age 鍵で暗号化しています。
