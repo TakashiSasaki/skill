@@ -1,0 +1,28 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/plugins/robotics-overview",
+  "items": [
+    {
+      "id": "robotics-overview:robotics-overview",
+      "name": "robotics-overview",
+      "purpose_ja": "AntigravityロボティクスおよびCADプラグイン群の概要と用途別ルーティングを案内する",
+      "branch": "agy/plugins/robotics-overview",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/robotics-overview",
+      "files": 1
+    },
+    {
+      "id": "robotics-overview:share-example",
+      "name": "share-example",
+      "purpose_ja": "実機・シミュレーションのロボティクスデモを整形・サニタイズしGitHub Discussions共有用にまとめる",
+      "branch": "agy/plugins/robotics-overview",
+      "plugin_version": "0.2.0",
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/share-example",
+      "files": 1
+    }
+  ]
+}
