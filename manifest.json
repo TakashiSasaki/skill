@@ -1,0 +1,237 @@
+{
+  "snapshot": "2027-01-02 15:46 UTC",
+  "branch": "agy/system",
+  "items": [
+    {
+      "id": "system:agy-customizations",
+      "name": "agy-customizations",
+      "purpose_ja": "Antigravityのスキル・ルール・プラグイン・フック・MCP設定の仕組みと作成方法を案内する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/agy-customizations",
+      "files": 7
+    },
+    {
+      "id": "system:antigravity_guide",
+      "name": "antigravity-guide",
+      "purpose_ja": "Antigravityの機能、モデル、プラン、課金、利用枠、最新ドキュメントを案内する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/antigravity_guide",
+      "files": 6
+    },
+    {
+      "id": "system:automation",
+      "name": "automation",
+      "purpose_ja": "定期実行やスケジュール自動化の設計・作成・検証・トラブルシュートを対話的に案内する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/automation",
+      "files": 2
+    },
+    {
+      "id": "system:conversations",
+      "name": "conversations",
+      "purpose_ja": "ローカルAntigravity会話の作成・一覧・改名・ピン留め・アーカイブ・削除をAPI経由で管理する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/conversations",
+      "files": 1
+    },
+    {
+      "id": "system:document_deliverables",
+      "name": "document_deliverables",
+      "purpose_ja": "文書成果物の構成・整形・検証手順を提供する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/document_deliverables",
+      "files": 1
+    },
+    {
+      "id": "system:generative_ui",
+      "name": "generative_ui",
+      "purpose_ja": "図解やデータ可視化などのインタラクティブHTMLウィジェットをチャットや成果物として生成する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/generative_ui",
+      "files": 1
+    },
+    {
+      "id": "system:mcp-app-development",
+      "name": "mcp-app-development",
+      "purpose_ja": "MCP App（インタラクティブUI付きMCPツール）の設計・開発手順を案内する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/mcp-app-development",
+      "files": 1
+    },
+    {
+      "id": "system:memory",
+      "name": "memory",
+      "purpose_ja": "チャットをまたぐエージェント記憶の確認・更新・削除を行う",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/memory",
+      "files": 1
+    },
+    {
+      "id": "system:migrate-agent-settings",
+      "name": "migrate-agent-settings",
+      "purpose_ja": "他エージェント（Claude Code・Codex・Cursor・Gemini CLI）の設定をAntigravityプラグインへ移行する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/migrate-agent-settings",
+      "files": 1
+    },
+    {
+      "id": "system:migrate-workflows",
+      "name": "migrate-workflows",
+      "purpose_ja": "旧形式のワークフロー定義を現行のSKILL.md形式へ移行し旧ファイルを保管する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/migrate-workflows",
+      "files": 1
+    },
+    {
+      "id": "system:native_swarm",
+      "name": "swarm",
+      "purpose_ja": "ネイティブSwarmによる複数エージェント協調実行の基本手順を提供する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/native_swarm",
+      "files": 2
+    },
+    {
+      "id": "system:native_swarm_coordination",
+      "name": "swarm",
+      "purpose_ja": "ネイティブSwarmの役割分担・合意形成・進行調整の手順を提供する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/native_swarm_coordination",
+      "files": 2
+    },
+    {
+      "id": "system:native_swarm_sizing",
+      "name": "swarm",
+      "purpose_ja": "ネイティブSwarmのタスク粒度とワーカー構成の見積もり基準を提供する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/native_swarm_sizing",
+      "files": 2
+    },
+    {
+      "id": "system:permissioned-github",
+      "name": "permissioned-github",
+      "purpose_ja": "権限制約のある環境でGitHub操作を行い、必要に応じてユーザー承認を依頼する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/permissioned-github",
+      "files": 1
+    },
+    {
+      "id": "system:plugin",
+      "name": "plugin",
+      "purpose_ja": "Antigravityプラグインの導入・有効化・無効化・新規作成を管理する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/plugin",
+      "files": 1
+    },
+    {
+      "id": "system:run-workflow",
+      "name": "run-workflow",
+      "purpose_ja": "run_workflowツールで複数エージェントやツール呼び出しを束ねるPythonワークフローを記述・実行する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/run-workflow",
+      "files": 1
+    },
+    {
+      "id": "system:swarm_monitor",
+      "name": "swarm_monitor",
+      "purpose_ja": "Swarmの停滞を定期監視し、対応可能なメンバーへ再開を促す",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/swarm_monitor",
+      "files": 1
+    },
+    {
+      "id": "system:swarm_narrator",
+      "name": "swarm_narrator",
+      "purpose_ja": "Swarmの進行状況や成果をユーザー向けに分かりやすく要約・報告する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/swarm_narrator",
+      "files": 1
+    },
+    {
+      "id": "system:swarm_pane",
+      "name": "swarm_pane",
+      "purpose_ja": "Swarm UIのOverviewペインに目標・作業グループ・進捗タイムラインを表示する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/swarm_pane",
+      "files": 1
+    },
+    {
+      "id": "system:theme",
+      "name": "theme",
+      "purpose_ja": "Antigravityのテーマ・表示設定をカスタマイズする",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/theme",
+      "files": 1
+    },
+    {
+      "id": "system:ui-plugin-navigation",
+      "name": "ui-plugin-navigation",
+      "purpose_ja": "タスクに関連するUIプラグインパネルを発見し、サイドペインを開く導線を提示する",
+      "branch": "agy/system",
+      "plugin_version": null,
+      "storage": "age",
+      "location": "skills.tar.gz.age",
+      "directory": "skills/ui-plugin-navigation",
+      "files": 1
+    }
+  ]
+}
